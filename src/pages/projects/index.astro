@@ -53,7 +53,7 @@ const projects = (await getCollection('projects')).sort((a, b) => b.data.order -
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
     gap: 28px;
   }
   @media (max-width: 767px) {

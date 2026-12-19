@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 56" shape-rendering="crispEdges" >
+<defs>
+<g id="fir"><path d="M9 0h2v4h2v4h2v3h-2v2h3v4h2v2h-4v2h3v3h2v3h2v3h-9v5H8v-5H0v-3h2v-4h2v-2h3v-2H3v-3h2v-3h2v-2H5V8h2V4h2z"/></g>
+<g id="grove"><use href="#fir" x="0" y="7"/><use href="#fir" x="12" y="2"/><use href="#fir" x="24" y="10"/><use href="#fir" x="36" y="4"/><use href="#fir" x="48" y="11"/></g>
+</defs>
+<g fill="#4798a5"><use href="#grove" x="-10" y="1"/><use href="#grove" x="50" y="5"/><use href="#grove" x="110"/><use href="#grove" x="170" y="1"/><path d="M0 31h180v25H0z"/></g>
+<g fill="#237b80"><use href="#grove" x="-4" y="16"/><use href="#grove" x="56" y="10"/><use href="#grove" x="116" y="15"/><path d="M0 43h180v13H0z"/></g>
+<g fill="#175e62"><use href="#fir" x="23" y="23"/><use href="#fir" x="39" y="26"/><use href="#fir" x="91" y="21"/><use href="#fir" x="150" y="19"/><path d="M0 49h180v7H0z"/></g>
+</svg>

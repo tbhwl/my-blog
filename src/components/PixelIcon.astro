@@ -1,6 +1,6 @@
 ---
 /**
- * 像素图标组件：全部为原创 16×16 像素画，用 <rect> 逐格绘制。
+ * 像素图标组件：全部为原创 16×16 像素画，按行绘制。
  * 命名：name 对应 ICONS 里的键；size 建议用 16 / 24 / 32 / 48（整数倍最清晰）。
  */
 interface Props {
@@ -520,13 +520,10 @@ const ICONS: Record<string, string[]> = {
 
 const rows = ICONS[name] ?? ICONS.question;
 
-const rects = rows
-  .map((row, y) =>
-    [...row]
-      .map((c, x) => (c === '#' ? `<rect x="${x}" y="${y}" width="1" height="1"/>` : ''))
-      .join(''),
-  )
-  .join('');
+// 每一行的连续像素合并成一段，避免为每个像素创建一个 DOM 节点。
+const path = rows.flatMap((row, y) =>
+  Array.from(row.matchAll(/#+/g), (match) => `M${match.index} ${y}h${match[0].length}v1H${match.index}z`),
+).join('');
 ---
 
 <svg
@@ -538,5 +535,6 @@ const rects = rows
   aria-hidden="true"
   shape-rendering="crispEdges"
   fill="currentColor"
-  set:html={rects}
-/>
+>
+  <path d={path} />
+</svg>

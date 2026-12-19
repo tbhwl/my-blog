@@ -1,0 +1,186 @@
+---
+import PixelIcon from './PixelIcon.astro';
+---
+<div class="hero__decor" aria-hidden="true">
+  <div class="sky-stars"></div>
+  <div class="clouds"></div>
+  <div class="mountains" data-hills></div>
+  <div class="forest"></div>
+  <div class="oak oak--left"></div>
+  <div class="oak oak--small"></div>
+  <div class="oak oak--right"></div>
+  <div class="cabin"><i></i></div>
+  <div class="fireflies"></div>
+  <div class="rabbit"></div>
+  <div class="meadow"></div>
+</div>
+<button class="sky-switch" type="button" data-sky-switch aria-label="切换昼夜">
+  <span class="sun"><PixelIcon name="sun" size={80} /></span>
+  <span class="moon"></span>
+</button>
+
+<style>
+  .hero__decor {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    --ground: 18px;
+  }
+  .hero__decor > div {
+    position: absolute;
+    image-rendering: pixelated;
+    background-position: center bottom;
+  }
+  :global(.hero[data-paused]) .hero__decor > div { animation-play-state: paused; }
+  .sky-switch {
+    position: absolute;
+    z-index: 2;
+    top: 10%;
+    right: 10%;
+    width: clamp(52px, 7vw, 88px);
+    aspect-ratio: 1;
+    cursor: pointer;
+    color: #ffdc41;
+    filter: drop-shadow(3px 4px #c67c30);
+  }
+  .sky-switch:hover { transform: translateY(-3px); }
+  .sun :global(svg) { width: 100%; height: 100%; }
+  .moon, .sky-stars, .fireflies { display: none; }
+  .moon {
+    width: 80%;
+    height: 80%;
+    margin: 10%;
+    background: #fff9cf;
+    clip-path: polygon(42% 0,42% 14%,32% 14%,32% 43%,42% 43%,42% 58%,56% 58%,56% 68%,83% 68%,83% 58%,100% 58%,100% 72%,90% 72%,90% 85%,72% 85%,72% 96%,29% 96%,29% 86%,14% 86%,14% 72%,4% 72%,4% 29%,14% 29%,14% 15%,27% 15%,27% 0);
+  }
+  .clouds {
+    inset: 0;
+    background: url('/images/world/cloud.svg') repeat-x;
+    background-size: 210px auto;
+    width: 210px;
+    height: 75px;
+    top: 22%;
+    left: 5%;
+    animation: drift 18s ease-in-out alternate infinite;
+  }
+  .clouds::before, .clouds::after {
+    content: "";
+    position: absolute;
+    background: url('/images/world/cloud.svg') center / contain no-repeat;
+    width: 68%;
+    height: 100%;
+    left: 65vw;
+    top: 135px;
+  }
+  .clouds::after { left: 20vw; top: -100px; width: 48%; }
+  .mountains {
+    inset: auto 0 0;
+    height: clamp(177px, 24vw, 340px);
+    background: url('/images/world/mountains.svg') center bottom / 100% 100% no-repeat;
+  }
+  .forest {
+    inset: auto 0 0;
+    height: clamp(94px, 11vw, 175px);
+    background: url('/images/world/forest.svg') repeat-x;
+    background-size: auto 100%;
+  }
+  .oak, .cabin {
+    bottom: var(--ground);
+    width: clamp(142px, 20vw, 322px);
+    aspect-ratio: 85 / 88;
+    background: url('/images/world/oak.svg') center / contain no-repeat;
+  }
+  .oak--left { left: -2%; }
+  .oak--small { left: 12%; width: clamp(95px, 13vw, 210px); transform: scaleX(-1); }
+  .oak--right { right: -4%; transform: scaleX(-1); }
+  .cabin {
+    right: 11%;
+    aspect-ratio: 104 / 77;
+    width: clamp(172px, 20vw, 300px);
+    background-image: url('/images/world/cabin.svg');
+  }
+  .meadow {
+    inset: auto 0 0;
+    height: 66px;
+    background: url('/images/world/meadow.svg') repeat-x;
+    background-size: auto 100%;
+  }
+  .rabbit {
+    width: 46px;
+    height: 37px;
+    bottom: 21px;
+    left: 32%;
+    background: url('/images/world/rabbit.svg') center / contain no-repeat;
+    animation: hop 14s steps(36) infinite;
+    z-index: 1;
+  }
+  :global([data-theme="night"]) .sky-switch { filter: drop-shadow(3px 4px #716caa); }
+  :global([data-theme="night"]) .sun { display: none; }
+  :global([data-theme="night"]) :is(.moon, .sky-stars, .fireflies) { display: block; }
+  :global([data-theme="night"]) .clouds { opacity: .14; }
+  :global([data-theme="night"]) .mountains { filter: brightness(.42) hue-rotate(33deg); }
+  :global([data-theme="night"]) :is(.forest, .oak, .meadow) { filter: brightness(.48) hue-rotate(65deg); }
+  :global([data-theme="night"]) .cabin {
+    background-image: linear-gradient(#18184480, #10184280), url('/images/world/cabin.svg');
+    background-blend-mode: multiply;
+    mask: url('/images/world/cabin.svg') center / contain no-repeat;
+  }
+  :global([data-theme="night"]) .cabin i {
+    position: absolute;
+    top: 62%;
+    left: 18%;
+    width: 14%;
+    height: 17%;
+    background: linear-gradient(90deg, transparent 43%, #683e38 43% 57%, transparent 57%),
+      linear-gradient(#ffe47a 42%, #683e38 42% 58%, #ffb848 58%);
+    box-shadow: 0 0 20px 5px #ffad447a;
+  }
+  :global([data-theme="night"]) .cabin i::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(345%);
+    background: inherit;
+    box-shadow: inherit;
+  }
+  .sky-stars {
+    inset: 0;
+    background: radial-gradient(circle at 10% 14%, #fff 1px, transparent 2px) 0 0 / 137px 137px,
+      radial-gradient(circle at 66% 56%, #ffe794 1px, transparent 2px) 0 0 / 203px 102px;
+  }
+  .fireflies {
+    width: 4px;
+    height: 4px;
+    bottom: 18%;
+    left: 9%;
+    color: #fff898;
+    background: currentColor;
+    box-shadow: 6vw -15px, 9vw 30px, 20vw 5px, 51vw 23px, 60vw -4px, 80vw 40px, 84vw -37px;
+    animation: flicker 3s steps(5) infinite alternate;
+  }
+  @keyframes drift { to { transform: translateX(5vw); } }
+  @keyframes flicker { to { opacity: .35; transform: translateY(-13px); } }
+  @keyframes hop {
+    0%, 10% { transform: translate(0); }
+    18% { transform: translate(5vw, -18px); }
+    26%, 50% { transform: translate(10vw, 0); }
+    51%, 60% { transform: translate(10vw, 0) scaleX(-1); }
+    68% { transform: translate(5vw, -18px) scaleX(-1); }
+    76%, 99% { transform: translate(0) scaleX(-1); }
+  }
+  @media (max-width: 767px) {
+    .sky-switch { top: 16px; right: 6%; }
+    .clouds { width: 99px; height: 32px; background-size: contain; left: -4%; top: 8%; }
+    .clouds::before { left: 89vw; top: 180px; }
+    .mountains { height: 165px; background-size: 160% 100%; }
+    .cabin { width: clamp(123px, 36vw, 185px); right: 6%; }
+    .oak { width: clamp(108px, 30vw, 155px); }
+    .oak--left { left: -5%; }
+    .oak--small { width: 18vw; left: 13%; }
+    .oak--right { right: -12%; }
+    .meadow { height: 48px; }
+    .rabbit { width: 32px; height: 25px; bottom: 16px; }
+    .hero__decor { --ground: 14px; }
+  }
+</style>

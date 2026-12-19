@@ -3,6 +3,7 @@ name: TXT 分割 / 合并工具
 tagline: 把长文本拆成合适的小份，也能把分片拼回完整文件。
 description: 本地 TXT 文本处理工具，支持按行均分、智能断点、批量分割、自动校验与多文件合并，提供 Windows 免安装程序和源码。
 status: completed
+cover: /images/world/scroll.svg
 repoKey: txtFileSplitter
 tech:
   - Python
@@ -14,7 +15,6 @@ features:
   - 写入后校验行数、内容和 SHA256
   - 调整顺序合并文件，支持按分片序号还原
   - 支持编码、换行符与空行处理以及记忆设置
-cover: /images/projects/txt-file-splitter/screenshot-split.png
 screenshots:
   - /images/projects/txt-file-splitter/screenshot-split.png
   - /images/projects/txt-file-splitter/screenshot-merge.png

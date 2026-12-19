@@ -91,6 +91,17 @@ const year = new Date().getFullYear();
     background: var(--bg-panel);
     border-top: 3px solid var(--line);
   }
+  :global(.page-home) + .footer {
+    --bg-panel: #221521;
+    --text-main: #ffe5ba;
+    --text-soft: #f5d6b5;
+    --text-faint: #d2b7ae;
+    --title-shadow: #100b1d;
+    --link: #ffb65e;
+    --line-soft: #9a6455;
+    border-color: #281729;
+  }
+  :global(.page-home) + .footer .px-terrain { display: none; }
   .footer__inner {
     max-width: 1080px;
     margin-inline: auto;
@@ -105,7 +116,7 @@ const year = new Date().getFullYear();
     font-size: 16px;
     color: var(--text-main);
     margin-bottom: 12px;
-    text-shadow: 2px 2px 0 var(--shadow);
+    text-shadow: 2px 2px 0 var(--title-shadow);
   }
   .footer__text {
     font-size: 14px;
@@ -130,7 +141,7 @@ const year = new Date().getFullYear();
     font-size: 14px;
   }
   .footer__links a:hover {
-    color: var(--accent);
+    color: var(--link);
     text-decoration: underline;
     text-underline-offset: 3px;
   }

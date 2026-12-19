@@ -1,0 +1,48 @@
+---
+import PixelAvatar from './PixelAvatar.astro';
+
+interface Props { size: number }
+const { size } = Astro.props;
+---
+<div class="npc">
+  <button class="npc__avatar" type="button" aria-label="和冒险者对话" title="和冒险者对话">
+    <PixelAvatar size={size} />
+    <span class="font-pixel" aria-hidden="true">…</span>
+  </button>
+  <output class="npc__speech font-pixel"></output>
+</div>
+
+<style>
+  .npc { position: relative; }
+  .npc__avatar { position: relative; display: block; cursor: pointer; }
+  .npc__avatar span {
+    position: absolute;
+    top: 0;
+    right: 0;
+    color: var(--ink-raw);
+    background: var(--star);
+    border: 2px solid var(--ink-raw);
+    padding: 0 4px;
+    line-height: 1.2;
+  }
+  .npc__avatar:hover { transform: translateY(-3px); }
+  .npc__speech:empty { display: none; }
+  .npc__speech {
+    position: absolute;
+    bottom: calc(100% + 12px);
+    left: 0;
+    width: min(220px, 66vw);
+    padding: 10px;
+    color: var(--text-main);
+    background: var(--bg-panel);
+    border: 2px solid var(--line);
+    box-shadow: 4px 4px var(--shadow);
+    text-align: left;
+    font-size: 14px;
+    z-index: 3;
+    pointer-events: none;
+  }
+  @media (max-width: 767px) {
+    .npc__speech { left: 50%; transform: translateX(-50%); }
+  }
+</style>

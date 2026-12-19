@@ -3,6 +3,7 @@ name: WE Learn 听力答案助手
 tagline: 在课件中显示参考选项，方便逐题复习和核对。
 description: 面向 Edge 的 Manifest V3 扩展，标记 WE Learn 课件中已经提供的参考选项，支持显示开关与题目匹配统计。
 status: completed
+cover: /images/world/headset.svg
 repoKey: weLearnHelper
 repoLinkLabel: 查看仓库
 tech:

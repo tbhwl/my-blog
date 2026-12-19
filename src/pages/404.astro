@@ -4,13 +4,15 @@
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PixelIcon from '@/components/PixelIcon.astro';
+import PixelAvatar from '@/components/PixelAvatar.astro';
 ---
 
 <BaseLayout title="这块地方还没被挖到" description="404：这块地方还没被挖到。" noindex={true}>
   <main id="main" class="notfound">
     <div class="notfound__inner">
       <div class="notfound__scene" aria-hidden="true">
-        <span class="notfound__pick"><PixelIcon name="pick" size={72} /></span>
+        <PixelAvatar size={112} />
+        <span class="notfound__pick"><PixelIcon name="pick" size={48} /></span>
         <span class="notfound__q1"><PixelIcon name="question" size={40} /></span>
         <span class="notfound__q2"><PixelIcon name="question" size={32} /></span>
         <span class="notfound__gem"><PixelIcon name="gem" size={28} /></span>
@@ -30,7 +32,12 @@ import PixelIcon from '@/components/PixelIcon.astro';
 
 <style>
   .notfound {
-    padding: 64px 16px 96px;
+    padding: 84px 16px 118px;
+    color: #fff2c8;
+    background: url('/images/world/ledge.svg') top center / auto 64px repeat-x,
+      url('/images/world/crystals.svg') left bottom / auto 100px no-repeat,
+      url('/images/world/crystals.svg') right bottom / auto 80px no-repeat,
+      url('/images/world/rock.svg') center / 288px 192px, #29223b;
   }
   .notfound__inner {
     max-width: 640px;
@@ -40,15 +47,17 @@ import PixelIcon from '@/components/PixelIcon.astro';
   }
   .notfound__scene {
     position: relative;
+    display: grid;
+    place-items: center;
     height: 140px;
     margin-bottom: 8px;
   }
   .notfound__pick {
     position: absolute;
-    left: 50%;
-    top: 0;
+    left: calc(50% + 54px);
+    top: 44px;
     transform: translateX(-50%) rotate(45deg);
-    color: var(--text-main);
+    color: #ffedbc;
     filter: drop-shadow(6px 6px 0 var(--shadow));
     animation: pick-swing 3.2s steps(4) infinite;
     transform-origin: 50% 70%;
@@ -79,24 +88,26 @@ import PixelIcon from '@/components/PixelIcon.astro';
     position: absolute;
     right: 26%;
     top: 24px;
-    color: var(--accent);
+    color: #ffac58;
     filter: drop-shadow(3px 3px 0 var(--shadow));
   }
   .notfound__code {
     margin: 0;
     font-size: 64px;
-    color: var(--accent);
+    color: #ffac58;
     text-shadow: 4px 4px 0 var(--shadow);
     line-height: 1.2;
   }
   .notfound__title {
     margin: 8px 0 0;
+    color: #fff2cf;
+    text-shadow: 3px 3px #140c20;
     font-size: 30px;
     line-height: 1.4;
   }
   .notfound__desc {
     margin: 14px 0 0;
-    color: var(--text-soft);
+    color: #f9daae;
     font-size: 15px;
     line-height: 1.9;
   }
@@ -109,7 +120,7 @@ import PixelIcon from '@/components/PixelIcon.astro';
   }
   @media (max-width: 767px) {
     .notfound {
-      padding-top: 40px;
+      padding-top: 66px;
     }
     .notfound__title {
       font-size: 24px;

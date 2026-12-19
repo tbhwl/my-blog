@@ -46,7 +46,7 @@
 }
 
 .prose a {
-  color: var(--accent);
+  color: var(--link);
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
@@ -92,11 +92,11 @@
 }
 .prose ul > li::marker {
   content: "▸ ";
-  color: var(--accent);
+  color: var(--link);
 }
 .prose ol > li::marker {
   font-family: var(--font-pixel-name);
-  color: var(--accent);
+  color: var(--link);
   font-weight: bold;
 }
 
@@ -166,14 +166,14 @@
   border-left: 3px solid var(--line-soft);
 }
 .toc a:hover {
-  color: var(--accent);
+  color: var(--link);
   border-left-color: var(--accent);
 }
 .toc a[data-depth="3"] {
   padding-left: 26px;
 }
 .toc a.is-active {
-  color: var(--accent);
+  color: var(--link);
   border-left-color: var(--accent);
   background: var(--bg-panel);
 }

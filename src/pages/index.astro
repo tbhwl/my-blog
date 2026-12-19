@@ -2,13 +2,14 @@
 /**
  * 首页 = 出生点。
  * 区域：出生点 Hero → 代表作品（地表）→ 冒险日志（洞穴）→ 冒险者档案 + 世界事件（深层/地狱）。
- * 页面背景随滚动从天空过渡到熔岩（见 global.css 的 .page-home 渐变）。
+ * 页面背景随滚动从天空过渡到熔岩。
  */
 import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
 import PostCard from '@/components/PostCard.astro';
-import PixelAvatar from '@/components/PixelAvatar.astro';
+import Adventurer from '@/components/Adventurer.astro';
+import Skyline from '@/components/Skyline.astro';
 import PixelIcon from '@/components/PixelIcon.astro';
 import PlaceholderArt from '@/components/PlaceholderArt.astro';
 import { heroSubtitles, siteConfig } from '@/config/site';
@@ -39,48 +40,31 @@ const subtitlesJson = JSON.stringify(heroSubtitles);
   <main id="main" class="page-home">
     <!-- ============ A. 出生点 Hero ============ -->
     <section class="hero">
-      <div class="hero__decor" aria-hidden="true">
-        <span class="hero-decor__sky">
-          <span class="hero-sun"><PixelIcon name="sun" size={96} /></span>
-          <svg class="hero-moon" width="96" height="96" viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges">
-            <mask id="hero-moon-cutout" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
-              <rect width="24" height="24" fill="white" />
-              <circle cx="16" cy="7" r="9" fill="black" />
-            </mask>
-            <circle cx="11" cy="13" r="9" fill="#e8eeff" mask="url(#hero-moon-cutout)" />
-          </svg>
-          <span class="hero-star hero-star--1"></span>
-          <span class="hero-star hero-star--2"></span>
-          <span class="hero-star hero-star--3"></span>
-        </span>
-        <span class="hero-cloud hero-cloud--1"></span>
-        <span class="hero-cloud hero-cloud--2"></span>
-        <span class="hero-ore hero-ore--gem"><PixelIcon name="gem" size={32} /></span>
-        <span class="hero-ore hero-ore--fire"><PixelIcon name="fire" size={32} /></span>
-      </div>
+      <Skyline />
       <div class="hero__inner">
         <p class="hero__coords font-pixel"><PixelIcon name="home" size={16} /> 世界坐标：出生点</p>
         <h1 class="hero__title px-heading">这很泰不好丸啦</h1>
         <p class="hero__tagline font-pixel">—— {siteConfig.tagline} ——</p>
-        <p class="hero__subtitle font-pixel" id="hero-subtitle" data-subtitles={subtitlesJson}>
+        <button type="button" class="hero__subtitle font-pixel" id="hero-subtitle" data-subtitles={subtitlesJson}>
           正在生成世界……
-        </p>
+        </button>
         <div class="hero__actions">
           <a class="px-btn" href="/projects/">看作品</a>
           <a class="px-btn px-btn--green" href="/posts/">读日志</a>
           <a class="px-btn px-btn--ghost" href="/about/">冒险者档案</a>
         </div>
       </div>
-      <div class="px-terrain px-terrain--grass" aria-hidden="true"></div>
+      <a class="descent font-pixel" href="#surface">向下探索 <PixelIcon name="chevronUp" size={16} /></a>
     </section>
 
     <!-- ============ B. 代表作品（地表） ============ -->
-    <section class="zone" aria-labelledby="h-featured">
+    <section id="surface" class="zone zone--surface" aria-labelledby="h-featured">
       <div class="zone__inner">
         <SectionHeading
           id="h-featured"
           icon="chest"
           title="代表作品"
+          light={true}
           subtitle="冒险者的作品与装备"
           href="/projects/"
           hrefLabel="全部作品"
@@ -88,15 +72,11 @@ const subtitlesJson = JSON.stringify(heroSubtitles);
         {
           featured && (
             <div class="px-card px-bevel featured">
-              <div class="featured__media">
-                {
-                  featured.data.cover ? (
-                    <img src={featured.data.cover} alt={`${featured.data.name} 封面`} class="pixel-art" />
-                  ) : (
-                    <PlaceholderArt icon="map" label="待补充：真实地图截图" tall={true} />
-                  )
-                }
-              </div>
+              {featured.data.cover && (
+                <a class="featured__media" href={`/projects/${featured.id}/`} aria-label={`查看${featured.data.name}`}>
+                  <img src={featured.data.cover} alt="" width="480" height="240" class="pixel-art" />
+                </a>
+              )}
               <div class="featured__body">
                 <span class="px-chip featured__status">
                   <PixelIcon name="star" size={14} /> 已完成
@@ -120,14 +100,10 @@ const subtitlesJson = JSON.stringify(heroSubtitles);
                     查看详情 <PixelIcon name="arrow" size={16} />
                   </a>
                   {
-                    featuredRepoUrl ? (
+                    featuredRepoUrl && (
                       <a class="px-btn px-btn--ghost" href={featuredRepoUrl} target="_blank" rel="noopener noreferrer">
                         <PixelIcon name="github" size={16} /> {featured.data.repoLinkLabel}
                       </a>
-                    ) : (
-                      <span class="px-chip featured__pending">
-                        <PixelIcon name="question" size={14} /> GitHub 仓库待补充
-                      </span>
                     )
                   }
                 </div>
@@ -138,15 +114,17 @@ const subtitlesJson = JSON.stringify(heroSubtitles);
       </div>
     </section>
 
-    <div class="px-terrain px-terrain--dirt" aria-hidden="true"></div>
+
 
     <!-- ============ C. 冒险日志（洞穴） ============ -->
-    <section class="zone" aria-labelledby="h-posts">
+    <section class="zone zone--mine" aria-labelledby="h-posts">
+      <span class="torch" aria-hidden="true"></span>
       <div class="zone__inner">
         <SectionHeading
           id="h-posts"
           icon="book"
           title="冒险日志"
+          light={true}
           subtitle="最近发布的故事、教程与翻车记录"
           href="/posts/"
           hrefLabel="全部日志"
@@ -167,10 +145,11 @@ const subtitlesJson = JSON.stringify(heroSubtitles);
       </div>
     </section>
 
-    <div class="px-terrain px-terrain--cave" aria-hidden="true"></div>
+
 
     <!-- ============ D. 冒险者档案 + E. 世界事件日志（深层） ============ -->
     <section class="zone zone--deep" aria-labelledby="h-about">
+      <span class="gems" aria-hidden="true"></span>
       <div class="zone__inner">
         <div class="deep-grid">
           <div>
@@ -185,14 +164,12 @@ const subtitlesJson = JSON.stringify(heroSubtitles);
             />
             <div class="px-card px-bevel adventurer">
               <div class="adventurer__avatar">
-                <PixelAvatar size={112} />
+                <Adventurer size={112} />
               </div>
               <div class="adventurer__info">
                 <p class="adventurer__name font-pixel">{siteConfig.author.name}</p>
                 <p class="adventurer__role">本站作者 · 像素世界主理人</p>
-                <p class="adventurer__bio">
-                  {siteConfig.author.bio || '「待补充」——这位冒险者还没想好怎么介绍自己。'}
-                </p>
+                {siteConfig.author.bio && <p class="adventurer__bio">{siteConfig.author.bio}</p>}
                 <ul class="adventurer__stats">
                   <li class="px-chip"><PixelIcon name="gem" size={14} /> 已挖项目：{projects.length}</li>
                   <li class="px-chip"><PixelIcon name="book" size={14} /> 日志：{posts.length} 篇</li>
@@ -236,25 +213,24 @@ const subtitlesJson = JSON.stringify(heroSubtitles);
       </div>
     </section>
 
-    <div class="px-terrain px-terrain--lava" aria-hidden="true"></div>
+    <div class="lava-pool" aria-hidden="true"></div>
   </main>
 </BaseLayout>
 
 <style>
-  /* ---- Hero ---- */
   .hero {
     position: relative;
-    overflow: hidden;
-  }
-  .hero__inner {
-    max-width: 1080px;
-    margin-inline: auto;
-    padding: 96px 16px 88px;
+    isolation: isolate;
+    background: linear-gradient(#6ec8fa, #b8e8ff 59%, #ffeaac);
     text-align: center;
-    position: relative;
-    z-index: 1;
+    padding: clamp(58px, 6vw, 100px) 16px clamp(194px, 17vw, 270px);
   }
-  .hero__coords {
+  :global([data-theme="night"]) .hero {
+    background: linear-gradient(#0b1026, #293568 64%, #af7398);
+  }
+  .hero__inner { position: relative; max-width: 1080px; margin-inline: auto; pointer-events: none; }
+  .hero__inner :is(a, button) { pointer-events: auto; }
+  .hero__coords, .descent {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -262,182 +238,84 @@ const subtitlesJson = JSON.stringify(heroSubtitles);
     color: var(--text-main);
     background: var(--bg-surface);
     border: 2px solid var(--line);
-    box-shadow: 3px 3px 0 0 var(--shadow);
-    padding: 6px 14px;
-    margin: 0 0 24px;
+    box-shadow: 3px 3px 0 var(--shadow);
+    padding: 5px 13px;
   }
   .hero__title {
-    font-size: clamp(44px, 9vw, 84px);
+    font-size: clamp(44px, 6.6vw, 84px);
     line-height: 1.25;
-    margin: 0;
+    margin: 22px 0 0;
+    text-shadow: 0 4px var(--title-shadow), 3px 5px var(--title-shadow);
   }
-  .hero__tagline {
-    font-size: clamp(16px, 3vw, 22px);
-    color: var(--text-soft);
-    margin: 16px 0 0;
-  }
+  .hero__tagline { font-size: clamp(16px, 2vw, 22px); color: var(--text-main); margin-top: 12px; }
   .hero__subtitle {
+    display: block;
     font-size: 18px;
-    color: var(--accent);
-    margin: 22px auto 0;
-    max-width: 640px;
+    color: #76300c;
+    margin: 12px auto 0;
     cursor: pointer;
-    min-height: 1.6em;
-    text-shadow: 2px 2px 0 var(--shadow);
+    min-height: 2em;
   }
-  .hero__subtitle.is-flip {
-    animation: subtitle-flip 0.3s steps(2);
-  }
-  @keyframes subtitle-flip {
-    0% {
-      opacity: 0;
-      transform: translateY(6px);
-    }
-    100% {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-  .hero__actions {
-    display: flex;
-    justify-content: center;
-    gap: 14px;
-    flex-wrap: wrap;
-    margin-top: 32px;
-  }
-
-  /* ---- 装饰 ---- */
-  .hero__decor {
+  :global([data-theme="night"]) .hero__subtitle { color: #ffda85; }
+  .hero__subtitle.is-flip { animation: subtitle-flip .3s steps(2); }
+  @keyframes subtitle-flip { from { opacity: 0; transform: translateY(6px); } }
+  .hero__actions { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 24px; }
+  .descent {
     position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
+    bottom: 50px;
+    left: 50%;
+    transform: translateX(-50%);
+    text-decoration: none;
+    min-height: 40px;
   }
-  .hero-sun {
-    position: absolute;
-    top: 48px;
-    right: 9%;
-    color: var(--star);
-    filter: drop-shadow(4px 4px 0 var(--shadow));
-    animation: sun-bob 5s steps(4) infinite;
-  }
-  .hero-moon {
-    position: absolute;
-    top: 48px;
-    right: 9%;
-    color: #e8eeff;
-    filter: drop-shadow(4px 4px 0 var(--shadow));
-    display: none;
-  }
-  :global([data-theme="day"]) .hero-sun {
-    display: block;
-  }
-  :global([data-theme="day"]) .hero-moon,
-  :global([data-theme="day"]) .hero-star {
-    display: none;
-  }
-  :global([data-theme="night"]) .hero-sun {
-    display: none;
-  }
-  :global([data-theme="night"]) .hero-moon {
-    display: block;
-  }
-  .hero-star {
-    display: none;
-    position: absolute;
-    width: 6px;
-    height: 6px;
-    background: #e8eeff;
-    box-shadow: 6px 0 #e8eeff, -6px 0 #e8eeff, 0 6px #e8eeff, 0 -6px #e8eeff;
-  }
-  :global([data-theme="night"]) .hero-star {
-    display: block;
-  }
-  .hero-star--1 { top: 76px; right: 18%; }
-  .hero-star--2 { top: 144px; right: 6%; transform: scale(.65); }
-  .hero-star--3 { top: 54px; right: 5%; transform: scale(.5); }
-  @keyframes sun-bob {
-    0%, 100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(8px);
-    }
-  }
-  .hero-cloud {
-    position: absolute;
-    width: 20px;
-    height: 20px;
-    background: var(--cloud);
-    opacity: 0.9;
-    box-shadow:
-      20px 0 0 0 var(--cloud),
-      40px 0 0 0 var(--cloud),
-      10px -20px 0 0 var(--cloud),
-      30px -20px 0 0 var(--cloud),
-      10px 20px 0 0 var(--cloud),
-      30px 20px 0 0 var(--cloud);
-    animation: cloud-drift 24s linear infinite;
-  }
-  .hero-cloud--1 {
-    top: 140px;
-    left: -80px;
-  }
-  .hero-cloud--2 {
-    top: 220px;
-    left: -40px;
-    animation-delay: -12s;
-    transform: scale(0.7);
-    opacity: 0.7;
-  }
-  :global([data-theme="night"]) .hero-cloud {
-    opacity: 0.32;
-    transform: scale(0.72);
-  }
-  @keyframes cloud-drift {
-    0% {
-      transform: translateX(0);
-    }
-    100% {
-      transform: translateX(calc(100vw + 200px));
-    }
-  }
-  .hero-ore {
-    position: absolute;
-    display: inline-flex;
-    animation: ore-bob 3.6s steps(2) infinite;
-    filter: drop-shadow(3px 3px 0 var(--shadow));
-  }
-  .hero-ore--gem {
-    bottom: 120px;
-    left: 7%;
-    color: var(--accent-2);
-  }
-  .hero-ore--fire {
-    bottom: 170px;
-    left: 16%;
-    color: var(--lava);
-    animation-delay: -1.8s;
-  }
-  @keyframes ore-bob {
-    0%, 100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(-14px);
-    }
-  }
-
-  /* ---- 区块 ---- */
+  .descent :global(svg) { transform: rotate(180deg); }
+  .descent:hover { background: var(--accent-3); color: var(--ink-raw); }
   .zone {
-    padding: 56px 16px 64px;
+    position: relative;
+    isolation: isolate;
+    padding: 78px 24px 90px;
+    scroll-margin-top: 64px;
+    background: url('/images/world/rock.svg') center top / 288px 192px repeat, var(--layer);
   }
-  .zone__inner {
-    max-width: 1080px;
-    margin-inline: auto;
+  .zone--surface { --layer: linear-gradient(#975835, #693d30 76%, #543034); padding-top: 52px; }
+  .zone--mine { --layer: linear-gradient(#4a3440, #34283f 80%, #251c32); }
+  .zone--deep { --layer: linear-gradient(#28213e, #17182f 62%, #3b1829 91%, #7a2821); padding-bottom: 130px; }
+  .zone--mine::before, .zone--deep::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 60px;
+    background: url('/images/world/ledge.svg') repeat-x center top / auto 100%;
+    z-index: -1;
   }
-  .zone--deep {
-    color: #fff4d6;
+  .zone__inner { max-width: 1080px; margin-inline: auto; }
+  .torch, .gems {
+    position: absolute;
+    left: max(6px, (100vw - 1300px) / 4);
+    right: max(6px, (100vw - 1300px) / 4);
+    bottom: 20px;
+    height: 110px;
+    pointer-events: none;
+    z-index: -1;
+    background: url('/images/world/crystals.svg') left bottom / auto 100% no-repeat,
+                url('/images/world/crystals.svg') right bottom / auto 72% no-repeat;
+    filter: drop-shadow(0 0 16px #38c8e356);
+  }
+  .torch {
+    bottom: 38%;
+    height: 86px;
+    background-image: url('/images/world/torch.svg'), url('/images/world/torch.svg');
+    filter: drop-shadow(0 0 18px #ff9200);
+  }
+  .lava-pool {
+    height: 76px;
+    margin-top: -22px;
+    position: relative;
+    background: url('/images/world/lava.svg') repeat-x center bottom / auto 100%, linear-gradient(transparent 0 35%, #411e32 35%);
+  }
+  @media (max-width: 1220px) {
+    .torch { top: 34px; bottom: auto; height: 46px; background-image: none, url('/images/world/torch.svg'); }
+    .gems { height: 76px; }
   }
 
   /* ---- 代表作品 ---- */
@@ -448,19 +326,14 @@ const subtitlesJson = JSON.stringify(heroSubtitles);
   }
   .featured__media {
     border-right: 3px solid var(--line);
-    background: var(--bg-surface-2);
-    min-height: 300px;
+    background: #297779;
+    min-height: 260px;
     display: flex;
   }
   .featured__media img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
-  }
-  .featured__media .placeholder-box {
-    flex: 1;
-    border: none;
-    min-height: 300px;
+    object-fit: contain;
   }
   .featured__body {
     padding: 28px;
@@ -480,7 +353,7 @@ const subtitlesJson = JSON.stringify(heroSubtitles);
   }
   .featured__tagline {
     margin: 0;
-    color: var(--accent);
+    color: var(--link);
     font-size: 16px;
     font-weight: 600;
   }
@@ -516,10 +389,7 @@ const subtitlesJson = JSON.stringify(heroSubtitles);
     flex-wrap: wrap;
     align-items: center;
   }
-  .featured__pending {
-    border-style: dashed;
-    color: var(--text-faint);
-  }
+
 
   /* ---- 冒险日志 ---- */
   .post-grid {
@@ -556,7 +426,7 @@ const subtitlesJson = JSON.stringify(heroSubtitles);
   }
   .adventurer__role {
     margin: 4px 0 0;
-    color: var(--accent);
+    color: var(--link);
     font-size: 13px;
   }
   .adventurer__bio {
@@ -631,9 +501,7 @@ const subtitlesJson = JSON.stringify(heroSubtitles);
       border-bottom: 3px solid var(--line);
       min-height: 220px;
     }
-    .featured__media .placeholder-box {
-      min-height: 220px;
-    }
+    .featured__media img { max-height: 300px; }
     .post-grid {
       grid-template-columns: 1fr;
       gap: 20px;
@@ -644,20 +512,21 @@ const subtitlesJson = JSON.stringify(heroSubtitles);
     }
   }
   @media (max-width: 767px) {
-    .hero__inner {
-      padding: 56px 16px 64px;
-    }
-    .hero__title {
-      font-size: clamp(32px, 10vw, 40px);
-    }
-    .hero-sun,
-    .hero-moon {
-      top: 24px;
-      right: 6%;
-    }
-    :global([data-theme="night"]) .hero-cloud--2 {
-      top: 260px;
-    }
+    .hero { padding: 74px 12px 191px; }
+    .hero__title { font-size: clamp(32px, 10vw, 46px); margin-top: 16px; }
+    .hero__tagline { margin-top: 8px; }
+    .hero__subtitle { font-size: 16px; line-height: 1.55; min-height: 3.1em; margin-top: 10px; }
+    .hero__actions { gap: 9px; margin-top: 12px; }
+    .hero__actions .px-btn { font-size: 14px; padding: 10px clamp(6px, 2.2vw, 14px); min-height: 44px; }
+    .descent { bottom: 138px; }
+    .zone { padding: 72px 16px 48px; scroll-margin-top: 0; }
+    .zone--surface { padding-top: 38px; }
+    .zone--deep { padding-bottom: 106px; }
+    .zone--mine::before, .zone--deep::before { height: 40px; }
+    .featured__media { min-height: 0; }
+    .featured__body { padding: 18px; }
+    .featured__title { font-size: clamp(21px, 6vw, 28px); text-wrap: balance; }
+    .featured__actions .px-btn { font-size: 14px; padding-inline: 10px; }
     .adventurer {
       flex-direction: column;
       align-items: center;
@@ -665,13 +534,6 @@ const subtitlesJson = JSON.stringify(heroSubtitles);
     }
     .adventurer__stats {
       justify-content: center;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .hero-sun,
-    .hero-cloud,
-    .hero-ore {
-      animation: none !important;
     }
   }
 </style>

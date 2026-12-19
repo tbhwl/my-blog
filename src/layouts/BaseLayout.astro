@@ -6,6 +6,7 @@ import { ClientRouter } from 'astro:transitions';
 import '@/styles/global.css';
 import Hotbar from '@/components/Hotbar.astro';
 import Footer from '@/components/Footer.astro';
+import PixelIcon from '@/components/PixelIcon.astro';
 import { siteConfig } from '@/config/site';
 
 interface Props {
@@ -56,7 +57,11 @@ const ogImageUrl = new URL(ogImage, siteConfig.url);
     <Hotbar />
     <slot />
     <Footer />
+    <button type="button" class="return-home px-btn" aria-label="返回顶部" title="回城石 · 返回顶部" hidden>
+      <PixelIcon name="chevronUp" size={20} />
+    </button>
     <script>
+      import '@/scripts/exploration';
       let preferredTheme: 'day' | 'night' | null = null;
       let subtitleInterval: number | undefined;
       let subtitleFallback: number | undefined;
@@ -82,10 +87,12 @@ const ogImageUrl = new URL(ogImage, siteConfig.url);
         root.style.colorScheme = theme === 'night' ? 'dark' : 'light';
         const meta = target.querySelector('meta[name="theme-color"]');
         meta?.setAttribute('content', theme === 'night' ? '#0b1026' : '#8fd3ff');
-        const button = target.getElementById('theme-toggle');
+        const buttons = target.querySelectorAll<HTMLButtonElement>('#theme-toggle, [data-sky-switch]');
         const label = theme === 'night' ? '切换到白天' : '切换到夜晚';
-        button?.setAttribute('aria-label', label);
-        if (button) button.title = label;
+        for (const button of buttons) {
+          button.setAttribute('aria-label', label);
+          button.title = label;
+        }
         if (save) {
           preferredTheme = theme;
           try {
@@ -141,6 +148,7 @@ const ogImageUrl = new URL(ogImage, siteConfig.url);
             subtitleFallback = undefined;
             if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && list.length > 1) {
               subtitleInterval = window.setInterval(() => {
+                if (document.hidden || subtitle.closest('[data-paused]')) return;
                 state.index = (state.index + 1) % state.list.length;
                 show(true);
               }, 6000);
@@ -154,7 +162,7 @@ const ogImageUrl = new URL(ogImage, siteConfig.url);
       document.addEventListener('click', (event) => {
         const target = event.target;
         if (!(target instanceof Element)) return;
-        const button = target.closest<HTMLButtonElement>('#theme-toggle');
+        const button = target.closest<HTMLButtonElement>('#theme-toggle, [data-sky-switch]');
         if (!button) return;
         const next = selectedTheme() === 'night' ? 'day' : 'night';
         applyTheme(next, true);

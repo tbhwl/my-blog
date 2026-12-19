@@ -4,6 +4,7 @@ tagline: 把存档中的世界，变成一张可以探索的地图。
 description: 读取泰拉瑞亚世界存档，生成整张世界地图图片；支持放大地图和查看地图局部区域。项目已完成，仅展示。
 status: completed
 featured: true
+cover: /images/world/map.svg
 repoKey: terrariaWorldParser
 tech: []
 features:

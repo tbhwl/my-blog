@@ -4,7 +4,6 @@
  */
 import type { CollectionEntry } from 'astro:content';
 import PixelIcon from './PixelIcon.astro';
-import PlaceholderArt from './PlaceholderArt.astro';
 import { resolveRepoUrl } from '@/utils/content';
 
 interface Props {
@@ -24,15 +23,11 @@ const statusMeta = {
 ---
 
 <article class="px-card px-bevel project-card">
-  <a class="project-card__cover" href={href} aria-hidden="true" tabindex={-1}>
-    {
-      cover ? (
-        <img src={cover} alt={`${name} 封面`} class="pixel-art" loading="lazy" />
-      ) : (
-        <PlaceholderArt icon="map" label="待补充：项目封面" />
-      )
-    }
-  </a>
+  {cover && (
+    <a class="project-card__cover" href={href} aria-hidden="true" tabindex="-1">
+      <img src={cover} alt="" class="pixel-art" loading="lazy" width="480" height="240" />
+    </a>
+  )}
   <div class="project-card__body">
     <div class="project-card__top">
       <span class={`px-chip status-chip ${statusMeta.cls}`}>
@@ -63,13 +58,11 @@ const statusMeta = {
       )
     }
     <div class="project-card__bottom">
-      <ul class="project-card__tech">
-        {
-          tech.length > 0
-            ? tech.map((t) => <li class="px-chip">{t}</li>)
-            : <li class="px-chip is-pending"><PixelIcon name="question" size={14} /> 技术待补充</li>
-        }
-      </ul>
+      {tech.length > 0 && (
+        <ul class="project-card__tech">
+          {tech.map((t) => <li class="px-chip">{t}</li>)}
+        </ul>
+      )}
       <a class="px-btn px-btn--sm" href={href}>
         查看详情 <PixelIcon name="arrow" size={16} />
       </a>
@@ -91,14 +84,10 @@ const statusMeta = {
   }
   .project-card__cover img {
     width: 100%;
-    height: 180px;
+    height: auto;
+    aspect-ratio: 2 / 1;
     object-fit: cover;
     display: block;
-  }
-  .project-card__cover .placeholder-box {
-    border: none;
-    min-height: 180px;
-    flex-direction: column;
   }
   .project-card__body {
     display: flex;
@@ -137,7 +126,7 @@ const statusMeta = {
     text-decoration: none;
   }
   .project-card__repo:hover {
-    color: var(--accent);
+    color: var(--link);
   }
   .project-card__title {
     margin: 0;
@@ -149,13 +138,13 @@ const statusMeta = {
     text-decoration: none;
   }
   .project-card__title a:hover {
-    color: var(--accent);
+    color: var(--link);
     text-decoration: underline;
     text-underline-offset: 4px;
   }
   .project-card__tagline {
     margin: 0;
-    color: var(--accent);
+    color: var(--link);
     font-size: 14.5px;
     font-weight: 600;
   }
@@ -205,8 +194,9 @@ const statusMeta = {
     font-size: 12px;
     padding: 2px 8px;
   }
-  .project-card__tech .is-pending {
-    border-style: dashed;
-    color: var(--text-faint);
-  }
+  .project-card__tech .px-chip:nth-child(3n + 1) { background: #b6e7ff; }
+  .project-card__tech .px-chip:nth-child(3n + 2) { background: #ffe49b; }
+  .project-card__tech .px-chip:nth-child(3n) { background: #b6efb8; }
+  .project-card__tech .px-chip { color: var(--ink-raw); }
+  .project-card__bottom > a { margin-left: auto; }
 </style>
