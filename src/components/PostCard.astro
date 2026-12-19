@@ -14,6 +14,8 @@ interface Props {
 const { post } = Astro.props;
 const { title, description, pubDate, tags } = post.data;
 const href = `/posts/${post.id}/`;
+// 优先在冒号后换行，长标题仍可在窄屏内自然折行。
+const titleParts = title.split(/(?<=：)/);
 ---
 
 <article class="px-card px-bevel post-card">
@@ -25,7 +27,7 @@ const href = `/posts/${post.id}/`;
       </time>
     </div>
     <h3 class="post-card__title font-pixel">
-      <a href={href}>{title}</a>
+      <a href={href}>{titleParts.map((part) => <span>{part}</span>)}</a>
     </h3>
   </header>
   <p class="post-card__excerpt">{description}</p>
@@ -63,6 +65,7 @@ const href = `/posts/${post.id}/`;
     display: flex;
     align-items: center;
     gap: 10px;
+    justify-content: space-between;
     flex-wrap: wrap;
   }
   .post-card__date {
@@ -74,10 +77,11 @@ const href = `/posts/${post.id}/`;
     font-family: var(--font-code);
   }
   .post-card__title {
-    margin: 10px 0 0;
+    margin: 12px 0 0;
     font-size: 21px;
     line-height: 1.5;
   }
+  .post-card__title span { display: inline-block; max-width: 100%; text-wrap: pretty; }
   .post-card__title a {
     color: var(--text-main);
     text-decoration: none;
@@ -95,6 +99,8 @@ const href = `/posts/${post.id}/`;
     flex: 1;
   }
   .post-card__footer {
+    padding-top: 12px;
+    border-top: 2px dashed var(--line-soft);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -111,7 +117,7 @@ const href = `/posts/${post.id}/`;
   }
   .post-card__tags .px-chip {
     font-size: 12px;
-    padding: 2px 8px;
+    padding: 4px 7px;
     text-decoration: none;
   }
   .post-card__tags .px-chip:hover {
@@ -119,6 +125,8 @@ const href = `/posts/${post.id}/`;
     color: var(--ink-raw);
   }
   .post-card__more {
+    margin-left: auto;
+    min-height: 28px;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -127,6 +135,12 @@ const href = `/posts/${post.id}/`;
     font-size: 14px;
     color: var(--link);
     text-decoration: none;
+  }
+  @media (max-width: 767px) {
+    .post-card { padding: 16px; }
+    .post-card__date { font-size: 12px; }
+    .post-card__footer { gap: 8px; }
+    .post-card__more { min-height: 36px; }
   }
   .post-card__more:hover {
     text-decoration: underline;

@@ -11,7 +11,7 @@ const enabled = Boolean(repo && repoId && category && categoryId);
 
 {
   enabled && (
-    <section class="comments" aria-label="评论区">
+    <section class="px-card px-bevel comments" aria-label="评论区">
       <h2 class="comments__title font-pixel">评论</h2>
       <p class="comments__note">由 GitHub Discussions 提供，登录 GitHub 后即可留言。</p>
       <div class="giscus"></div>
@@ -57,9 +57,6 @@ const enabled = Boolean(repo && repoId && category && categoryId);
   .comments {
     margin-top: 32px;
     padding: 20px;
-    background: var(--bg-surface);
-    border: 3px solid var(--line);
-    box-shadow: 6px 6px 0 0 var(--shadow);
   }
   .comments__title {
     margin: 0;

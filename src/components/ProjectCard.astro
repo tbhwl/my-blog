@@ -75,11 +75,11 @@ const statusMeta = {
     display: flex;
     flex-direction: column;
     height: 100%;
-    overflow: hidden;
+    padding: 10px;
   }
   .project-card__cover {
     display: block;
-    border-bottom: 3px solid var(--line);
+    border: 3px solid var(--line);
     background: var(--bg-surface-2);
   }
   .project-card__cover img {
@@ -93,7 +93,7 @@ const statusMeta = {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    padding: 18px;
+    padding: 14px 8px 10px;
     flex: 1;
   }
   .project-card__top {
@@ -122,11 +122,12 @@ const statusMeta = {
     font-family: var(--font-pixel-name);
     -webkit-font-smoothing: none;
     font-size: 14px;
-    color: var(--text-soft);
+    color: var(--link);
     text-decoration: none;
   }
   .project-card__repo:hover {
-    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
   .project-card__title {
     margin: 0;
@@ -169,12 +170,13 @@ const statusMeta = {
     color: var(--text-soft);
     font-size: 13.5px;
   }
-  .project-card__features svg {
-    color: var(--accent-2);
+  .project-card__features :global(svg) {
+    color: var(--link);
     flex-shrink: 0;
   }
   .project-card__bottom {
     margin-top: auto;
+    border-top: 2px dashed var(--line-soft);
     padding-top: 14px;
     display: flex;
     align-items: center;
@@ -192,11 +194,13 @@ const statusMeta = {
   }
   .project-card__tech .px-chip {
     font-size: 12px;
-    padding: 2px 8px;
+    padding: 4px 7px;
   }
-  .project-card__tech .px-chip:nth-child(3n + 1) { background: #b6e7ff; }
-  .project-card__tech .px-chip:nth-child(3n + 2) { background: #ffe49b; }
-  .project-card__tech .px-chip:nth-child(3n) { background: #b6efb8; }
-  .project-card__tech .px-chip { color: var(--ink-raw); }
   .project-card__bottom > a { margin-left: auto; }
+  @media (min-width: 1048px) {
+    .project-card__bottom { flex-direction: column; align-items: flex-start; justify-content: flex-end; min-height: 98px; }
+  }
+  @media (max-width: 767px) {
+    .project-card__repo, .project-card__bottom > a { min-height: 40px; }
+  }
 </style>

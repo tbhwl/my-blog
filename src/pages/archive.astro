@@ -53,7 +53,7 @@ const kindIcon = (kind: string) =>
                       <PixelIcon name="layers" size={20} /> {year} 年
                       <span class="strata__count">（{yearPosts.length} 篇）</span>
                     </h2>
-                    <div class="strata__layers">
+                    <div class="px-card px-bevel strata__layers">
                       {
                         groups.map((g) => {
                           const def = getCategory(g.key);
@@ -93,7 +93,7 @@ const kindIcon = (kind: string) =>
       }
 
       <h2 class="flat-title font-pixel">普通年份列表</h2>
-      <ul class="flat-list">
+      <ul class="px-card px-bevel flat-list">
         {
           posts.map((p) => (
             <li>
@@ -142,26 +142,14 @@ const kindIcon = (kind: string) =>
     flex-direction: column;
   }
   .strata__layer {
-    border: 3px solid var(--line);
-    border-bottom: none;
-    padding: 14px 18px;
-    background: var(--bg-surface);
+    padding: 18px 20px;
+    background: color-mix(in srgb, var(--mineral) 12%, var(--bg-surface));
   }
-  .strata__layer:last-child {
-    border-bottom: 3px solid var(--line);
-  }
-  .strata__layer--surface {
-    background: color-mix(in srgb, var(--zone-sand) 55%, var(--bg-surface));
-  }
-  .strata__layer--cave {
-    background: color-mix(in srgb, var(--zone-dirt) 38%, var(--bg-surface));
-  }
-  .strata__layer--deep {
-    background: color-mix(in srgb, var(--zone-deep) 34%, var(--bg-surface));
-  }
-  .strata__layer--hell {
-    background: color-mix(in srgb, var(--zone-hell) 22%, var(--bg-surface));
-  }
+  .strata__layer + .strata__layer { border-top: 3px solid var(--line); }
+  .strata__layer--surface { --mineral: #5cbd60; }
+  .strata__layer--cave { --mineral: #e58a43; }
+  .strata__layer--deep { --mineral: #8961de; }
+  .strata__layer--hell { --mineral: #ff583e; }
   .strata__layer-head {
     display: flex;
     align-items: baseline;
@@ -176,8 +164,8 @@ const kindIcon = (kind: string) =>
     font-size: 16px;
     color: var(--text-main);
   }
-  .strata__layer-name svg {
-    color: var(--accent-2);
+  .strata__layer-name :global(svg) {
+    color: color-mix(in srgb, var(--mineral) 55%, var(--text-main));
   }
   .strata__layer-tag {
     font-size: 12.5px;
@@ -222,10 +210,7 @@ const kindIcon = (kind: string) =>
   .flat-list {
     list-style: none;
     margin: 0;
-    padding: 0;
-    border: 3px solid var(--line);
-    background: var(--bg-surface);
-    box-shadow: 6px 6px 0 0 var(--shadow);
+    padding: 4px;
   }
   .flat-list li + li {
     border-top: 2px dashed var(--line-soft);
@@ -243,6 +228,7 @@ const kindIcon = (kind: string) =>
     background: var(--accent-3);
     color: var(--ink-raw);
   }
+  .flat-list a:hover time { color: var(--ink-raw); }
   .flat-list time {
     font-family: var(--font-code);
     font-size: 13px;
@@ -253,7 +239,7 @@ const kindIcon = (kind: string) =>
     .page {
       padding-top: 32px;
     }
-    .strata__list a {
+    .strata__list a, .flat-list a {
       flex-direction: column;
       gap: 2px;
     }

@@ -318,25 +318,83 @@ const subtitlesJson = JSON.stringify(heroSubtitles);
     .gems { height: 76px; }
   }
 
+  /* 地表木框与矿洞岩板共用原来的像素卡片。 */
+  .zone--surface {
+    --bg-surface: #54302b;
+    --text-main: #fff1d0;
+    --text-soft: #ffe0bb;
+    --link: #ffcf71;
+    --line: #2b1720;
+    --shadow: #321923;
+    --bevel-light: #bf8055;
+    --bevel-dark: #3b2024;
+    --pin: #f1b469;
+  }
+  .zone--mine {
+    --bg-surface: #33283e;
+    --bg-panel: #251e33;
+    --text-main: #fff1dc;
+    --text-soft: #eadbed;
+    --text-faint: #d6c2dc;
+    --link: #ffcb82;
+    --line: #160f23;
+    --line-soft: #695271;
+    --shadow: #191224;
+    --bevel-light: #87667b;
+    --bevel-dark: #24192f;
+    --pin: #b28c96;
+  }
+  .zone--surface, .zone--mine {
+    --accent-2: #a6df82;
+    --accent: #ffb451;
+    --text-on-accent: #28151c;
+  }
+  .zone:is(.zone--surface, .zone--mine) :global(.section-heading__icon),
+  .zone:is(.zone--surface, .zone--mine) :global(.px-btn--ghost:not(:hover)) {
+    color: var(--link);
+    background: var(--bg-surface);
+    box-shadow: inset 0 0 0 2px var(--bevel-light), 3px 3px var(--shadow);
+  }
+  .zone:is(.zone--surface, .zone--mine) :global(.section-heading__sub.is-light) {
+    color: var(--text-soft);
+  }
+  .zone--mine :global(.post-card) {
+    background: linear-gradient(#492f412e, transparent 44%), var(--bg-surface);
+  }
+  .zone--mine :global(.post-card .px-chip) { border-color: var(--line-soft); }
+
   /* ---- 代表作品 ---- */
   .featured {
     display: grid;
     grid-template-columns: 5fr 6fr;
-    overflow: hidden;
+    padding: 12px;
+    background: repeating-linear-gradient(0deg, #230f1a22 0 2px, transparent 2px 52px), var(--bg-surface);
   }
   .featured__media {
-    border-right: 3px solid var(--line);
+    border: 3px solid var(--line);
+    position: relative;
     background: #297779;
     min-height: 260px;
     display: flex;
   }
+  .featured__media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 0 3px #17313566;
+    pointer-events: none;
+  }
   .featured__media img {
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    object-fit: cover;
+  }
+  @media (min-width: 901px) and (max-width: 1110px) {
+    .featured__media img { object-fit: contain; }
   }
   .featured__body {
-    padding: 28px;
+    padding: 14px 18px 16px 28px;
+    background: var(--bg-surface);
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -378,8 +436,8 @@ const subtitlesJson = JSON.stringify(heroSubtitles);
     color: var(--text-soft);
     font-size: 14px;
   }
-  .featured__features svg {
-    color: var(--accent-2);
+  .featured__features :global(svg) {
+    color: #85e6d6;
     flex-shrink: 0;
   }
   .featured__actions {
@@ -569,11 +627,10 @@ const subtitlesJson = JSON.stringify(heroSubtitles);
       grid-template-columns: 1fr;
     }
     .featured__media {
-      border-right: none;
-      border-bottom: 3px solid var(--line);
-      min-height: 220px;
+      min-height: 0;
     }
-    .featured__media img { max-height: 300px; }
+    .featured__media img { max-height: 300px; object-fit: contain; }
+    .featured__body { padding: 20px 12px 12px; }
     .post-grid {
       grid-template-columns: 1fr;
       gap: 20px;
@@ -595,12 +652,13 @@ const subtitlesJson = JSON.stringify(heroSubtitles);
     .zone--surface { padding-top: 38px; }
     .zone--deep { padding-bottom: 106px; }
     .zone--mine::before, .zone--deep::before { height: 40px; }
-    .featured__media { min-height: 0; }
-    .featured__body { padding: 18px; }
+    .featured__body { padding: 16px 6px 8px; }
     .featured__title { font-size: clamp(21px, 6vw, 28px); text-wrap: balance; }
-    .featured__actions .px-btn { font-size: 14px; padding-inline: 10px; }
-    .deep-grid :global(.section-heading) { gap: 10px; }
-    .deep-grid :global(.section-heading a) { padding: 9px 8px; gap: 4px; }
+    .featured__actions .px-btn { font-size: 14px; padding-inline: 10px; min-height: 44px; }
+    .zone :global(.section-heading) { gap: 10px; }
+    .zone :global(.section-heading__text) { min-width: 0; }
+    .zone :global(.section-heading a) { padding: 9px 8px; gap: 4px; }
+    .zone :global(.section-heading__sub) { font-size: 14px; text-wrap: balance; }
     .events { padding-inline: 14px; }
     .events__item { gap: 12px; }
     .events__item:not(:last-child)::after { left: 48px; }

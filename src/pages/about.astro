@@ -91,18 +91,34 @@ const projects = (await getCollection('projects')).sort((a, b) => b.data.order -
     display: flex;
     gap: 28px;
     padding: 32px;
-    align-items: flex-start;
+    align-items: center;
     margin-bottom: 32px;
   }
+  @media (min-width: 960px) {
+    .profile-panel::before {
+      content: "";
+      align-self: stretch;
+      order: 1;
+      width: 220px;
+      background:
+        url('/images/world/cabin.svg') 18% 80% / 146px auto no-repeat,
+        url('/images/world/oak.svg') right 77% / 110px auto no-repeat;
+      image-rendering: pixelated;
+    }
+    :global([data-theme="night"]) .profile-panel::before {
+      filter: brightness(.86) hue-rotate(12deg);
+    }
+  }
   .profile-panel__avatar {
+    background: url('/images/world/forest.svg') center bottom 35px / auto 58px repeat-x,
+      linear-gradient(to top, var(--bg-panel) 35px, var(--bg-page) 35px);
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 10px;
-    background: var(--bg-panel);
     border: 3px solid var(--line);
     box-shadow: 5px 5px 0 0 var(--shadow);
-    padding: 14px;
+    padding: 14px 14px 4px;
     flex-shrink: 0;
     image-rendering: pixelated;
   }
@@ -173,6 +189,8 @@ const projects = (await getCollection('projects')).sort((a, b) => b.data.order -
     flex-wrap: wrap;
   }
   .profile-item__done + .profile-item__done {
+    border-top: 2px dashed var(--line-soft);
+    padding-top: 18px;
     margin-top: 18px;
   }
   @media (max-width: 767px) {
