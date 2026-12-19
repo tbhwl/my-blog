@@ -21,8 +21,10 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content } = await render(project);
-const { name, tagline, description, status, tech, features, screenshots } = project.data;
+const { name, tagline, description, status, tech, features, screenshots, repoLinkLabel } = project.data;
 const repoUrl = resolveRepoUrl(project.data.repoKey);
+const isWorldParser = project.id === 'terraria-world-parser';
+const screenshotTitle = isWorldParser ? '地图展示' : '界面截图';
 
 const statusMeta = {
   completed: { label: '已完成', icon: 'star' },
@@ -57,7 +59,7 @@ const statusMeta = {
               <dd>
                 {
                   repoUrl ? (
-                    <a href={repoUrl} target="_blank" rel="noopener noreferrer">下载程序</a>
+                    <a href={repoUrl} target="_blank" rel="noopener noreferrer">{repoLinkLabel}</a>
                   ) : (
                     <span class="is-pending">待补充</span>
                   )
@@ -105,10 +107,10 @@ const statusMeta = {
             }
           </section>
 
-          <!-- 地图展示区域 -->
+          <!-- 项目截图 -->
           <section class="px-card px-bevel project-section" aria-labelledby="s-map">
             <h2 id="s-map" class="project-section__title font-pixel">
-              <PixelIcon name="map" size={20} /> 地图展示
+              <PixelIcon name="map" size={20} /> {screenshotTitle}
             </h2>
             {
               screenshots.length > 0 ? (
@@ -126,7 +128,7 @@ const statusMeta = {
                 </ul>
               ) : (
                 <div>
-                  <PlaceholderArt icon="map" label="待补充：真实地图截图" tall={true} />
+                  <PlaceholderArt icon="map" label={isWorldParser ? '待补充：真实地图截图' : '待补充：项目界面截图'} tall={true} />
                   <p class="map-tip">点击图片可查看大图、放大和缩小（截图补充后自动启用）。</p>
                 </div>
               )
@@ -164,16 +166,12 @@ const statusMeta = {
               repoUrl ? (
                 <div class="gh-actions">
                   <a class="px-btn" href={repoUrl} target="_blank" rel="noopener noreferrer">
-                    <PixelIcon name="github" size={16} /> 下载程序
-                  </a>
-                  <a class="px-btn px-btn--ghost" href={repoUrl} target="_blank" rel="noopener noreferrer">
-                    下载程序
+                    <PixelIcon name="github" size={16} /> {repoLinkLabel}
                   </a>
                 </div>
               ) : (
                 <p class="is-pending">
-                  待补充：仓库地址配置于 <code>src/config/site.ts</code> 的
-                  <code>github.terrariaWorldParserRepo</code>（所有链接统一配置管理）。
+                  待补充：项目 GitHub 入口。
                 </p>
               )
             }
@@ -183,17 +181,18 @@ const statusMeta = {
         <aside class="project-aside">
           <div class="px-card px-bevel aside-card">
             <h2 class="aside-card__title font-pixel">状态说明</h2>
-            <p>
-              本项目状态为「<strong>已完成</strong>」。这里只做展示，不包含下一步开发计划，
-              也不会暗示解析器仍在开发中。
-            </p>
+            {isWorldParser ? (
+              <p>本项目状态为「<strong>已完成</strong>」。这里只做展示，不包含下一步开发计划，也不会暗示解析器仍在开发中。</p>
+            ) : (
+              <p>本项目状态为「<strong>{statusMeta.label}</strong>」。具体版本和使用说明见项目仓库。</p>
+            )}
           </div>
           <div class="px-card px-bevel aside-card">
             <h2 class="aside-card__title font-pixel">快速导航</h2>
             <ul class="aside-nav">
               <li><a href="#s-intro">项目介绍</a></li>
               <li><a href="#s-features">已实现功能</a></li>
-              <li><a href="#s-map">地图展示</a></li>
+              <li><a href="#s-map">{screenshotTitle}</a></li>
               <li><a href="#s-tech">技术信息</a></li>
               <li><a href="#s-github">GitHub 入口</a></li>
             </ul>

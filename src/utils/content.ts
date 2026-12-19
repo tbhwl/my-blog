@@ -3,14 +3,16 @@
  */
 import { categoryMap, siteConfig } from '@/config/site';
 
-/** 项目 repoKey → 统一配置里的 GitHub Releases 下载页（未配置时返回空串，不编造） */
+/** 项目 repoKey → GitHub 下载页或仓库主页（未配置时返回空串） */
 export function resolveRepoUrl(repoKey: string | undefined): string {
   if (!repoKey) return '';
-  const repoMap: Record<string, string> = {
-    terrariaWorldParser: siteConfig.github.terrariaWorldParserRepo,
+  const repoMap: Record<string, { repo: string; path: string }> = {
+    terrariaWorldParser: { repo: siteConfig.github.terrariaWorldParserRepo, path: '/releases' },
+    txtFileSplitter: { repo: siteConfig.github.txtFileSplitterRepo, path: '/releases' },
+    weLearnHelper: { repo: siteConfig.github.weLearnHelperRepo, path: '' },
   };
-  const repo = repoMap[repoKey];
-  return repo ? `https://github.com/${repo}/releases` : '';
+  const entry = repoMap[repoKey];
+  return entry?.repo ? `https://github.com/${entry.repo}${entry.path}` : '';
 }
 
 /** 格式化日期为「YYYY 年 M 月 D 日」 */

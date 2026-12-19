@@ -122,7 +122,7 @@ const subtitlesJson = JSON.stringify(heroSubtitles);
                   {
                     featuredRepoUrl ? (
                       <a class="px-btn px-btn--ghost" href={featuredRepoUrl} target="_blank" rel="noopener noreferrer">
-                        <PixelIcon name="github" size={16} /> 下载程序
+                        <PixelIcon name="github" size={16} /> {featured.data.repoLinkLabel}
                       </a>
                     ) : (
                       <span class="px-chip featured__pending">

@@ -13,10 +13,7 @@ import { getCollection } from 'astro:content';
 import { resolveRepoUrl } from '@/utils/content';
 
 const githubUrl = githubProfileUrl();
-const projects = await getCollection('projects');
-const parser = projects.find((p) => p.id === 'terraria-world-parser');
-const parserUrl = parser ? `/projects/${parser.id}/` : '/projects/';
-const parserRepo = parser ? resolveRepoUrl(parser.data.repoKey) : '';
+const projects = (await getCollection('projects')).sort((a, b) => b.data.order - a.data.order);
 ---
 
 <BaseLayout title="关于我" description="冒险者档案：这位冒险者是谁、在学习什么、做过什么。">
@@ -64,22 +61,27 @@ const parserRepo = parser ? resolveRepoUrl(parser.data.repoKey) : '';
         <section class="px-card px-bevel profile-item" aria-labelledby="p-done">
           <h2 id="p-done" class="profile-item__title font-pixel"><PixelIcon name="chest" size={18} /> 我做过</h2>
           {
-            parser ? (
-              <div class="profile-item__done">
-                <p>
-                  <strong>{parser.data.name}</strong> — {parser.data.tagline}
-                </p>
-                <div class="profile-item__actions">
-                  <a class="px-btn px-btn--sm" href={parserUrl}>查看详情 <PixelIcon name="arrow" size={14} /></a>
-                  {
-                    parserRepo && (
-                      <a class="px-btn px-btn--ghost px-btn--sm" href={parserRepo} target="_blank" rel="noopener noreferrer">
-                        <PixelIcon name="github" size={14} /> 下载程序
-                      </a>
-                    )
-                  }
-                </div>
-              </div>
+            projects.length > 0 ? (
+              projects.map((project) => {
+                const repoUrl = resolveRepoUrl(project.data.repoKey);
+                return (
+                  <div class="profile-item__done">
+                    <p>
+                      <strong>{project.data.name}</strong> — {project.data.tagline}
+                    </p>
+                    <div class="profile-item__actions">
+                      <a class="px-btn px-btn--sm" href={`/projects/${project.id}/`}>查看详情 <PixelIcon name="arrow" size={14} /></a>
+                      {
+                        repoUrl && (
+                          <a class="px-btn px-btn--ghost px-btn--sm" href={repoUrl} target="_blank" rel="noopener noreferrer">
+                            <PixelIcon name="github" size={14} /> {project.data.repoLinkLabel}
+                          </a>
+                        )
+                      }
+                    </div>
+                  </div>
+                );
+              })
             ) : (
               <PendingNote label="项目作品" />
             )
@@ -212,6 +214,9 @@ const parserRepo = parser ? resolveRepoUrl(parser.data.repoKey) : '';
     display: flex;
     gap: 10px;
     flex-wrap: wrap;
+  }
+  .profile-item__done + .profile-item__done {
+    margin-top: 18px;
   }
   @media (max-width: 767px) {
     .profile-panel {

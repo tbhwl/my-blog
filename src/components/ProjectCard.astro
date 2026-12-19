@@ -12,7 +12,7 @@ interface Props {
 }
 
 const { project } = Astro.props;
-const { name, tagline, description, status, tech, cover, features } = project.data;
+const { name, tagline, description, status, tech, cover, features, repoLinkLabel } = project.data;
 const repoUrl = resolveRepoUrl(project.data.repoKey);
 const href = `/projects/${project.id}/`;
 
@@ -41,7 +41,7 @@ const statusMeta = {
       {
         repoUrl && (
           <a class="project-card__repo" href={repoUrl} target="_blank" rel="noopener noreferrer">
-            <PixelIcon name="github" size={16} /> 下载程序
+            <PixelIcon name="github" size={16} /> {repoLinkLabel}
           </a>
         )
       }

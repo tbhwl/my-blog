@@ -14,14 +14,14 @@ const projects = (await getCollection('projects')).sort((a, b) => b.data.order -
 
 <BaseLayout
   title="作品"
-  description="我的个人项目与作品：冒险者的装备栏。目前重点展示已完成的泰拉瑞亚世界存档解析器。"
+  description="我的个人项目与作品：世界存档解析器、TXT 分割与合并工具、浏览器扩展等。"
 >
   <main id="main" class="page">
     <div class="page__inner">
       <SectionHeading
         icon="chest"
         title="作品"
-        subtitle="冒险者的作品与装备 · 共 {projects.length} 件"
+        subtitle={`冒险者的作品与装备 · 共 ${projects.length} 件`}
       />
       {
         projects.length > 0 ? (

@@ -55,6 +55,8 @@ export const siteConfig = {
     username: '',
     /** ⚠️ 待补充：泰拉瑞亚世界存档解析器仓库，格式 "用户名/仓库名" */
     terrariaWorldParserRepo: 'tbhwl/terraria-world-parser',
+    txtFileSplitterRepo: 'tbhwl/TXT-file-splitter',
+    weLearnHelperRepo: 'tbhwl/welearn-',
   },
 
   /**
@@ -83,6 +85,16 @@ export const siteConfig = {
       date: '2026-11-14',
       type: 'project' as const,
       text: '泰拉瑞亚世界存档解析器展示页上线（项目已完成，仅展示）。',
+    },
+    {
+      date: '2026-11-19',
+      type: 'project' as const,
+      text: 'TXT 分割 / 合并工具发布免安装程序，并公开源码和界面截图。',
+    },
+    {
+      date: '2026-12-10',
+      type: 'project' as const,
+      text: 'WE Learn 听力答案助手发布，仓库提供 Edge 扩展源码及安装说明。',
     },
   ],
 };
