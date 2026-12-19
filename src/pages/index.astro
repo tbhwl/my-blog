@@ -9,6 +9,9 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
 import PostCard from '@/components/PostCard.astro';
 import Adventurer from '@/components/Adventurer.astro';
+import Traveler from '@/components/Traveler.astro';
+import DepthMap from '@/components/DepthMap.astro';
+import PixelAvatar from '@/components/PixelAvatar.astro';
 import Skyline from '@/components/Skyline.astro';
 import PixelIcon from '@/components/PixelIcon.astro';
 import PlaceholderArt from '@/components/PlaceholderArt.astro';
@@ -38,8 +41,10 @@ const subtitlesJson = JSON.stringify(heroSubtitles);
 
 <BaseLayout>
   <main id="main" class="page-home">
+    <PixelAvatar sprite />
+    <DepthMap />
     <!-- ============ A. 出生点 Hero ============ -->
-    <section class="hero">
+    <section id="sky" class="hero">
       <Skyline />
       <div class="hero__inner">
         <p class="hero__coords font-pixel"><PixelIcon name="home" size={16} /> 世界坐标：出生点</p>
@@ -112,13 +117,15 @@ const subtitlesJson = JSON.stringify(heroSubtitles);
           )
         }
       </div>
+      <div class="trail" aria-hidden="true"><Traveler stage="surface" /></div>
     </section>
 
 
 
     <!-- ============ C. 冒险日志（洞穴） ============ -->
-    <section class="zone zone--mine" aria-labelledby="h-posts">
+    <section id="mine" class="zone zone--mine" aria-labelledby="h-posts">
       <span class="torch" aria-hidden="true"></span>
+      <div class="cave-air" aria-hidden="true"><i></i><i></i><b></b></div>
       <div class="zone__inner">
         <SectionHeading
           id="h-posts"
@@ -143,13 +150,14 @@ const subtitlesJson = JSON.stringify(heroSubtitles);
           )
         }
       </div>
+      <div class="trail" aria-hidden="true"><Traveler stage="mine" /></div>
     </section>
 
 
 
     <!-- ============ D. 冒险者档案 + E. 世界事件日志（深层） ============ -->
-    <section class="zone zone--deep" aria-labelledby="h-about">
-      <span class="gems" aria-hidden="true"></span>
+    <section id="deep" class="zone zone--deep" aria-labelledby="h-about">
+      <span class="gems" aria-hidden="true"><i></i></span>
       <div class="zone__inner">
         <div class="deep-grid">
           <div>
@@ -211,22 +219,26 @@ const subtitlesJson = JSON.stringify(heroSubtitles);
           </div>
         </div>
       </div>
+      <div class="trail" aria-hidden="true"><Traveler stage="deep" /></div>
     </section>
 
-    <div class="lava-pool" aria-hidden="true"></div>
+    <div id="lava" class="lava-pool" aria-hidden="true">
+      <i></i><i></i><i></i><b></b><b></b><b></b>
+    </div>
   </main>
 </BaseLayout>
 
 <style>
   .hero {
+    scroll-margin-top: 64px;
     position: relative;
     isolation: isolate;
-    background: linear-gradient(#6ec8fa, #b8e8ff 59%, #ffeaac);
+    background: linear-gradient(#0b1026, #293568 64%, #af7398);
     text-align: center;
     padding: clamp(58px, 6vw, 100px) 16px clamp(194px, 17vw, 270px);
   }
-  :global([data-theme="night"]) .hero {
-    background: linear-gradient(#0b1026, #293568 64%, #af7398);
+  .hero__title, .hero__tagline, .hero__coords, .hero__subtitle, .descent {
+    transition: color 0s .65s, background-color 0s .65s, text-shadow 0s .65s, border-color 0s .65s;
   }
   .hero__inner { position: relative; max-width: 1080px; margin-inline: auto; pointer-events: none; }
   .hero__inner :is(a, button) { pointer-events: auto; }
@@ -256,7 +268,13 @@ const subtitlesJson = JSON.stringify(heroSubtitles);
     cursor: pointer;
     min-height: 2em;
   }
+  :global([data-theme="night"]) :is(.hero__tagline, .hero__subtitle) {
+    text-shadow: 1px 2px #221330, -1px -1px #221330;
+  }
   :global([data-theme="night"]) .hero__subtitle { color: #ffda85; }
+  :global([data-theme="day"]) :is(.hero__title, .hero__tagline, .hero__subtitle) {
+    transition-delay: .85s;
+  }
   .hero__subtitle.is-flip { animation: subtitle-flip .3s steps(2); }
   @keyframes subtitle-flip { from { opacity: 0; transform: translateY(6px); } }
   .hero__actions { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 24px; }
@@ -269,17 +287,26 @@ const subtitlesJson = JSON.stringify(heroSubtitles);
     min-height: 40px;
   }
   .descent :global(svg) { transform: rotate(180deg); }
+  @media (min-width: 768px) and (max-width: 990px) {
+    .descent { bottom: 92px; }
+  }
   .descent:hover { background: var(--accent-3); color: var(--ink-raw); }
   .zone {
     position: relative;
     isolation: isolate;
-    padding: 78px 24px 90px;
+    padding: 78px 24px 112px;
+    overflow: clip;
     scroll-margin-top: 64px;
     background: url('/images/world/rock.svg') center top / 288px 192px repeat, var(--layer);
   }
   .zone--surface { --layer: linear-gradient(#975835, #693d30 76%, #543034); padding-top: 52px; }
   .zone--mine { --layer: linear-gradient(#4a3440, #34283f 80%, #251c32); }
   .zone--deep { --layer: linear-gradient(#28213e, #17182f 62%, #3b1829 91%, #7a2821); padding-bottom: 130px; }
+  /* 高屏为相邻的深层和熔岩锚点留出滚动距离。 */
+  @media (min-width: 901px) and (min-height: 940px) {
+    .zone--deep { scroll-margin-top: max(64px, 100vh - 870px); }
+    .zone--mine { scroll-margin-top: max(64px, 100vh - 1370px); }
+  }
   .zone--mine::before, .zone--deep::before {
     content: "";
     position: absolute;
@@ -288,6 +315,38 @@ const subtitlesJson = JSON.stringify(heroSubtitles);
     background: url('/images/world/ledge.svg') repeat-x center top / auto 100%;
     z-index: -1;
   }
+  .trail {
+    position: absolute;
+    inset: auto 18% 0;
+    height: 14px;
+    border-top: 4px solid #a67665;
+    background: #362337 url('/images/world/rock.svg') repeat-x;
+    box-shadow: inset 0 4px #573548;
+    pointer-events: none;
+  }
+  .trail :global(.traveler) {
+    bottom: 100%;
+    left: calc(50% - 32px);
+    transform: translateX(var(--walk, 0px));
+  }
+  .zone--mine .trail { border-color: #877ba1; box-shadow: inset 0 4px #4c405d; }
+  .zone--deep .trail {
+    bottom: 12px;
+    height: 20px;
+    border-color: #bd695d;
+    box-shadow: inset 0 4px #764053;
+  }
+  .gems i {
+    position: absolute;
+    bottom: 54%;
+    left: 60px;
+    width: 16px;
+    aspect-ratio: 1;
+    background: #ceffff;
+    clip-path: polygon(40% 0,60% 0,60% 40%,100% 40%,100% 60%,60% 60%,60% 100%,40% 100%,40% 60%,0 60%,0 40%,40% 40%);
+    animation: glint 5s steps(6) infinite;
+  }
+  @keyframes glint { 0%, 55%, 90%, 100% { scale: 0; } 72% { scale: 1; } }
   .zone__inner { max-width: 1080px; margin-inline: auto; }
   .torch, .gems {
     position: absolute;
@@ -313,7 +372,108 @@ const subtitlesJson = JSON.stringify(heroSubtitles);
     position: relative;
     background: url('/images/world/lava.svg') repeat-x center bottom / auto 100%, linear-gradient(transparent 0 35%, #411e32 35%);
   }
+  .cave-air {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .cave-air i {
+    position: absolute;
+    top: 20px;
+    left: 26%;
+    width: 4px;
+    height: 8px;
+    background: #83d4ec;
+    animation: drip 6s linear infinite;
+  }
+  .cave-air i + i { left: 81%; animation-delay: -2.6s; }
+  .cave-air b {
+    position: absolute;
+    left: 4%;
+    bottom: 12%;
+    width: 3px;
+    height: 3px;
+    background: #ffd68b;
+    box-shadow: 9vw -5px, 31vw 12px, 67vw 6px, 92vw -22px, 15vw -28px;
+    color: #ffd68b;
+    animation: dust 7s linear infinite;
+  }
+  @keyframes dust {
+    from { opacity: 0; transform: translate(0,36px); }
+    50% { opacity: .75; }
+    to { opacity: 0; transform: translate(23px,-60px); }
+  }
+  @keyframes drip {
+    0%, 64% { opacity: 0; transform: translateY(0); }
+    70% { opacity: .9; transform: translateY(2px); }
+    88%, 100% { opacity: 0; transform: translateY(100px); }
+  }
+  .torch::before, .torch::after, .gems::before, .gems::after {
+    content: "";
+    position: absolute;
+    width: 80px;
+    height: 80px;
+    background: radial-gradient(closest-side, #ffb53b94, transparent);
+    top: -19px;
+    left: -19px;
+    animation: burn .84s steps(4) infinite alternate;
+  }
+  .torch::after { left: auto; right: -25px; top: 2px; animation-delay: -.4s; }
+  @keyframes burn { to { transform: scale(.76); opacity: .55; } }
+  .gems::before, .gems::after {
+    background: radial-gradient(closest-side, #63e9ffaa, transparent);
+    inset: auto auto 24% 2%;
+    animation: gleam 3s ease-in-out infinite alternate;
+  }
+  .gems::after { left: auto; right: 1%; animation-delay: -2s; }
+  @keyframes gleam { to { opacity: .25; transform: scale(1.45); } }
+  .lava-pool {
+    scroll-margin-top: 112px;
+    animation: current 18s steps(136) infinite;
+    background-size: 368px 76px, auto;
+    image-rendering: pixelated;
+  }
+  @keyframes current { to { background-position: calc(50% + 368px) bottom, 0 0; } }
+  .lava-pool i, .lava-pool b {
+    position: absolute;
+    top: 25px;
+    left: 19%;
+    width: 6px; height: 6px;
+    background: #ffe579;
+    box-shadow: 3px 3px #fa581c;
+    animation: ember 3s steps(28) infinite;
+  }
+  .lava-pool i:nth-child(2) { left: 52%; animation-delay: -1.4s; }
+  .lava-pool i:nth-child(3) { left: 77%; animation-delay: -2.2s; }
+  @keyframes ember {
+    0%, 100% { opacity: 0; }
+    20% { opacity: 1; }
+    to { transform: translate(28px,-92px); }
+  }
+  .lava-pool b {
+    left: 32%;
+    width: 16px; height: 10px;
+    border-top: 4px solid #ffef9b;
+    background: #ff9d22;
+    animation: bubble 4s steps(5) infinite;
+  }
+  .lava-pool b:nth-of-type(2) { left: 65%; animation-delay: -1.7s; }
+  .lava-pool b:nth-of-type(3) { left: 88%; animation-delay: -3s; }
+  @keyframes bubble {
+    0%, 67%, 100% { opacity: 0; }
+    70% { opacity: 1; transform: translateY(3px); }
+    89% { opacity: 1; transform: translateY(-12px); }
+    98% { opacity: 0; transform: translateY(-16px) scaleX(1.6); }
+  }
+  @media (max-width: 767px) {
+    .lava-pool i:nth-child(3), .lava-pool b:nth-of-type(3), .cave-air i + i { display: none; }
+  }
   @media (max-width: 1220px) {
+    .torch::before { display: none; }
+    .torch::after { right: -12px; width: 42px; height: 42px; }
+    .gems::before, .gems::after { height: 48px; width: 48px; bottom: 12px; }
     .torch { top: 34px; bottom: auto; height: 46px; background-image: none, url('/images/world/torch.svg'); }
     .gems { height: 76px; }
   }
@@ -343,6 +503,16 @@ const subtitlesJson = JSON.stringify(heroSubtitles);
     --bevel-light: #87667b;
     --bevel-dark: #24192f;
     --pin: #b28c96;
+  }
+  :global([data-theme="night"]) .zone--surface {
+    --bevel-light: #ad6959;
+    --pin: #f19f78;
+    --link: #ffdb95;
+  }
+  :global([data-theme="night"]) .zone--mine {
+    --bevel-light: #796287;
+    --pin: #ad95cb;
+    --link: #ffdc95;
   }
   .zone--surface, .zone--mine {
     --accent-2: #a6df82;
@@ -648,7 +818,7 @@ const subtitlesJson = JSON.stringify(heroSubtitles);
     .hero__actions { gap: 9px; margin-top: 12px; }
     .hero__actions .px-btn { font-size: 14px; padding: 10px clamp(6px, 2.2vw, 14px); min-height: 44px; }
     .descent { bottom: 138px; }
-    .zone { padding: 72px 16px 48px; scroll-margin-top: 0; }
+    .zone { padding: 72px 16px 86px; scroll-margin-top: 56px; }
     .zone--surface { padding-top: 38px; }
     .zone--deep { padding-bottom: 106px; }
     .zone--mine::before, .zone--deep::before { height: 40px; }
@@ -670,5 +840,22 @@ const subtitlesJson = JSON.stringify(heroSubtitles);
   }
   @media (max-width: 359px) {
     .adventurer__stats :global(svg) { display: none; }
+  }
+</style>
+
+<style is:global>
+  .hotbar:has(+ .page-home), .page-home .hero__actions .px-btn, .page-home .px-card {
+    transition: color .75s, background-color .75s, border-color .75s, transform .16s steps(3), box-shadow .16s steps(3);
+  }
+  .page-home [data-paused], .page-home [data-paused] *,
+  .page-home [data-paused] *::before, .page-home [data-paused] *::after {
+    animation-play-state: paused !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .page-home *, .page-home *::before, .page-home *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+    .page-home :is(.leaf, .flock, .meteor, .chimney, .cave-air, .lava-pool > *) { display: none !important; }
   }
 </style>

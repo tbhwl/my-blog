@@ -1,18 +1,26 @@
 ---
+import Traveler from './Traveler.astro';
 import PixelIcon from './PixelIcon.astro';
 ---
 <div class="hero__decor" aria-hidden="true">
-  <div class="sky-stars"></div>
+  <div class="dusk"></div>
+  <div class="night-air"><div class="sky-stars"></div></div>
+  <div class="meteor"></div>
   <div class="clouds"></div>
+  <div class="flock"><i></i><i></i><i></i></div>
   <div class="mountains" data-hills></div>
   <div class="forest"></div>
   <div class="oak oak--left"></div>
   <div class="oak oak--small"></div>
   <div class="oak oak--right"></div>
-  <div class="cabin"><i></i></div>
-  <div class="fireflies"></div>
+  <div class="chimney"><i></i><i></i><i></i></div>
+  <div class="cabin"><i></i><b></b></div>
+  <div class="leaf"></div><div class="leaf leaf--right"></div>
+  <div class="butterfly"></div>
+  <div class="night-air"><div class="fireflies"></div></div>
   <div class="rabbit"></div>
   <div class="meadow"></div>
+  <Traveler stage="sky" />
 </div>
 <button class="sky-switch" type="button" data-sky-switch aria-label="切换昼夜">
   <span class="sun"><PixelIcon name="sun" size={80} /></span>
@@ -26,6 +34,8 @@ import PixelIcon from './PixelIcon.astro';
     overflow: hidden;
     pointer-events: none;
     --ground: 18px;
+    --house-width: clamp(172px, 20vw, 300px);
+    --house-right: 11%;
   }
   .hero__decor > div {
     position: absolute;
@@ -46,7 +56,30 @@ import PixelIcon from './PixelIcon.astro';
   }
   .sky-switch:hover { transform: translateY(-3px); }
   .sun :global(svg) { width: 100%; height: 100%; }
-  .moon, .sky-stars, .fireflies { display: none; }
+  .sun, .moon { position: absolute; inset: 0; pointer-events: none; }
+  .meteor { display: none; }
+  .night-air, .dusk { inset: 0; }
+  .night-air, .moon { opacity: 0; }
+  .night-air > div { position: absolute; }
+  .moon { transform: translateY(min(24vh, 180px)); }
+  .dusk {
+    background: linear-gradient(#45336f, #ac638f 42%, #ff9f59 79%, #ffdb8c);
+    transition: opacity .75s ease-out .75s;
+  }
+  .dusk::before {
+    position: absolute;
+    content: "";
+    inset: 0;
+    background: linear-gradient(#6ec8fa, #b8e8ff 59%, #ffeaac);
+    transition: opacity .75s ease-in .75s;
+  }
+  :global([data-theme="night"]) .dusk { opacity: 0; transition-delay: .75s; }
+  :global([data-theme="night"]) .dusk::before { opacity: 0; transition-delay: 0s; }
+  :global([data-theme="day"]) .dusk { transition-delay: 0s; }
+  .night-air, .clouds, .cabin i { transition: opacity 1.5s; }
+  .mountains, .forest, .oak, .meadow, .sky-switch { transition: filter 1.5s; }
+  .moon, :global([data-theme="night"]) .sun { transition: opacity .7s, transform .75s ease-in; }
+  .sun, :global([data-theme="night"]) .moon { transition: opacity .7s .75s, transform .75s ease-out .75s; }
   .moon {
     width: 80%;
     height: 80%;
@@ -95,10 +128,23 @@ import PixelIcon from './PixelIcon.astro';
   .oak--small { left: 12%; width: clamp(95px, 13vw, 210px); transform: scaleX(-1); }
   .oak--right { right: -4%; transform: scaleX(-1); }
   .cabin {
-    right: 11%;
+    right: var(--house-right);
     aspect-ratio: 104 / 77;
-    width: clamp(172px, 20vw, 300px);
+    width: var(--house-width);
     background-image: url('/images/world/cabin.svg');
+  }
+  .cabin b {
+    position: absolute;
+    top: 61%; left: 41.4%;
+    height: 29%; width: 13.4%;
+    background: linear-gradient(#ffbd57, #fff2ae);
+    opacity: 0;
+    transform-origin: left;
+    animation: open-door 2s steps(5);
+  }
+  @keyframes open-door {
+    0%, 12%, 100% { opacity: 0; transform: scaleX(0); }
+    26%, 84% { opacity: 1; transform: scaleX(1); }
   }
   .meadow {
     inset: auto 0 0;
@@ -116,17 +162,20 @@ import PixelIcon from './PixelIcon.astro';
     z-index: 1;
   }
   :global([data-theme="night"]) .sky-switch { filter: drop-shadow(3px 4px #716caa); }
-  :global([data-theme="night"]) .sun { display: none; }
-  :global([data-theme="night"]) :is(.moon, .sky-stars, .fireflies) { display: block; }
+  :global([data-theme="night"]) .sun { transform: translateY(min(24vh, 180px)); opacity: 0; }
+  :global([data-theme="night"]) :is(.moon, .night-air) { transform: none; opacity: 1; }
+  :global([data-theme="night"]) .meteor { display: block; }
   :global([data-theme="night"]) .clouds { opacity: .14; }
   :global([data-theme="night"]) .mountains { filter: brightness(.42) hue-rotate(33deg); }
   :global([data-theme="night"]) :is(.forest, .oak, .meadow) { filter: brightness(.48) hue-rotate(65deg); }
-  :global([data-theme="night"]) .cabin {
+  .cabin::before { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity 1.5s;
     background-image: linear-gradient(#18184480, #10184280), url('/images/world/cabin.svg');
     background-blend-mode: multiply;
     mask: url('/images/world/cabin.svg') center / contain no-repeat;
   }
-  :global([data-theme="night"]) .cabin i {
+  :global([data-theme="night"]) .cabin::before, :global([data-theme="night"]) .cabin i { opacity: 1; }
+  .cabin i {
+    opacity: 0;
     position: absolute;
     top: 62%;
     left: 18%;
@@ -136,7 +185,7 @@ import PixelIcon from './PixelIcon.astro';
       linear-gradient(#ffe47a 42%, #683e38 42% 58%, #ffb848 58%);
     box-shadow: 0 0 20px 5px #ffad447a;
   }
-  :global([data-theme="night"]) .cabin i::after {
+  .cabin i::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -159,6 +208,79 @@ import PixelIcon from './PixelIcon.astro';
     box-shadow: 6vw -15px, 9vw 30px, 20vw 5px, 51vw 23px, 60vw -4px, 80vw 40px, 84vw -37px;
     animation: flicker 3s steps(5) infinite alternate;
   }
+  /* 云下的候鸟、林缘的落叶与蝶。 */
+  .flock { top: 12%; left: -80px; animation: fly 38s linear -6s infinite; }
+  .flock i {
+    position: absolute; width: 24px; height: 12px;
+    background: #31506b;
+    clip-path: polygon(0 0,25% 0,25% 25%,75% 25%,75% 0,100% 0,100% 25%,75% 25%,75% 50%,60% 50%,60% 75%,40% 75%,40% 50%,25% 50%,25% 25%,0 25%);
+    animation: flap .8s steps(2) infinite alternate;
+  }
+  .flock i:nth-child(2) { top: 17px; left: -32px; scale: .75; animation-delay: -.5s; }
+  .flock i:nth-child(3) { top: -12px; left: -40px; scale: .75; }
+  @keyframes fly { 0% { transform: translate(0, 0); } 60%, 100% { transform: translate(calc(100vw + 160px), -7vh); } }
+  @keyframes flap { to { transform: scaleY(-1); } }
+  .chimney {
+    bottom: calc(var(--ground) + var(--house-width) * .67);
+    right: calc(var(--house-right) + var(--house-width) * .26);
+  }
+  .chimney i {
+    position: absolute; bottom: 0; right: 0;
+    width: 10px; height: 10px; background: #fff6e1;
+    box-shadow: -4px 4px #fff6e1, 5px 3px #dfdce1;
+    animation: smoke 5.4s steps(20) infinite;
+  }
+  .chimney i:nth-child(2) { animation-delay: -1.8s; }
+  .chimney i:nth-child(3) { animation-delay: -3.6s; }
+  @keyframes smoke {
+    0% { opacity: .78; transform: scale(.5); }
+    55% { opacity: .5; transform: translate(-14px,-38px); }
+    to { opacity: 0; transform: translate(-44px,-72px) scale(1.6); }
+  }
+  .oak { animation: breeze 6s steps(5) infinite alternate; transform-origin: 50% 90%; }
+  .oak--small { animation-delay: -3s; }
+  .meadow { animation: nod 3s steps(4) infinite alternate; transform-origin: 50% 70%; }
+  @keyframes breeze { from { rotate: -.65deg; } to { rotate: .65deg; } }
+  @keyframes nod { from { transform: skewX(-3deg); } to { transform: skewX(3deg); } }
+  .leaf {
+    bottom: clamp(95px, 14vw, 240px);
+    left: 9%; width: 10px; height: 6px;
+    background: #e7ce46; box-shadow: 3px -3px #a2ce39;
+    animation: shed 11s steps(38) infinite;
+  }
+  .leaf--right { left: 94%; animation-duration: 13s; }
+  @keyframes shed {
+    0%, 48% { opacity: 0; }
+    50% { opacity: 1; }
+    68% { transform: translate(-24px, 40px) rotate(-75deg); }
+    84% { opacity: 1; transform: translate(15px, 75px) rotate(60deg); }
+    100% { opacity: 0; transform: translate(-32px, clamp(88px, 13vw, 224px)) rotate(155deg); }
+  }
+  .butterfly {
+    bottom: 66px; left: 18%; width: 4px; height: 12px; background: #43233d;
+    animation: flutter 12s ease-in-out infinite alternate;
+  }
+  .butterfly::before {
+    content: ""; position: absolute; inset: 0;
+    box-shadow: -5px -5px #ff825c, -9px -8px #ffd456, -5px 3px #ffb337, 5px -5px #ff825c, 9px -8px #ffd456, 5px 3px #ffb337;
+    animation: wings .32s steps(3) infinite alternate;
+  }
+  @keyframes flutter { 34% { transform: translate(7vw,-44px); } 65% { transform: translate(9vw,10px); } to { transform: translate(14vw,-25px); } }
+  @keyframes wings { to { transform: scaleX(.35); } }
+  :global([data-theme="night"]) :is(.flock, .butterfly) { display: none; }
+  .sky-stars { animation: twinkle 4s steps(6) infinite alternate; }
+  @keyframes twinkle { to { opacity: .52; } }
+  .meteor {
+    top: 1%; left: 76%; width: 5px; height: 5px; background: #fff;
+    box-shadow: 5px -3px #e7faff, 10px -6px #bbdfff, 15px -9px #bbefff99, 20px -12px #bbefff66;
+    animation: streak 17s linear infinite;
+  }
+  @keyframes streak {
+    0%, 64%, 72%, 100% { opacity: 0; }
+    64% { transform: translate(0,0); }
+    65% { opacity: 1; }
+    72% { transform: translate(-22vw,13vw); }
+  }
   @keyframes drift { to { transform: translateX(5vw); } }
   @keyframes flicker { to { opacity: .35; transform: translateY(-13px); } }
   @keyframes hop {
@@ -170,17 +292,21 @@ import PixelIcon from './PixelIcon.astro';
     76%, 99% { transform: translate(0) scaleX(-1); }
   }
   @media (max-width: 767px) {
+    .leaf--right, .flock i:nth-child(3) { display: none; }
+    .flock { top: 6%; scale: .7; }
+    .butterfly { scale: .7; bottom: 42px; }
+    .chimney { scale: .6; }
     .sky-switch { top: 16px; right: 6%; }
     .clouds { width: 99px; height: 32px; background-size: contain; left: -4%; top: 8%; }
     .clouds::before { left: 89vw; top: 180px; }
     .mountains { height: 165px; background-size: 160% 100%; }
-    .cabin { width: clamp(123px, 36vw, 185px); right: 6%; }
+    .hero__decor { --house-width: clamp(123px, 36vw, 185px); --house-right: 6%; }
     .oak { width: clamp(108px, 30vw, 155px); }
     .oak--left { left: -5%; }
     .oak--small { width: 18vw; left: 13%; }
     .oak--right { right: -12%; }
     .meadow { height: 48px; }
-    .rabbit { width: 32px; height: 25px; bottom: 16px; }
+    .rabbit { width: 32px; height: 25px; bottom: 16px; left: 28%; }
     .hero__decor { --ground: 14px; }
   }
 </style>

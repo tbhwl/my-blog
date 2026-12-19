@@ -5,9 +5,10 @@
 interface Props {
   size?: number;
   class?: string;
+  sprite?: boolean;
 }
 
-const { size = 128, class: className } = Astro.props;
+const { size = 128, class: className, sprite = false } = Astro.props;
 
 // 32×32 原创像素画，点号表示透明像素。
 const GRID = [
@@ -55,26 +56,47 @@ const COLORS: Record<string, string> = {
   W: '#fffdf7', w: '#dae8fa', c: '#95abc8', b: '#375582', n: '#242641',
 };
 
-// 同色像素合并成路径，页面只需渲染每种颜色一次。
-const paths = new Map<string, string>();
-GRID.forEach((row, y) => {
-  for (const match of row.matchAll(/([^.])\1*/g)) {
-    const color = COLORS[match[1]];
-    const x = match.index;
-    const run = `M${x} ${y}h${match[0].length}v1H${x}z`;
-    paths.set(color, (paths.get(color) ?? '') + run);
+// 普通头像仍按颜色合并。首页只额外生成一份分部件的图形供各层复用。
+function paths(top = 0, bottom = 32, left = 0, right = 32) {
+  const colors = new Map<string, string>();
+  for (let y = top; y < bottom; y++) {
+    for (const match of GRID[y].slice(left, right).matchAll(/([^.])\1*/g)) {
+      const color = COLORS[match[1]];
+      const x = left + match.index;
+      const run = `M${x} ${y}h${match[0].length}v1H${x}z`;
+      colors.set(color, (colors.get(color) ?? '') + run);
+    }
   }
-});
+  return Array.from(colors);
+}
+const parts = sprite ? [
+  { name: 'head', pixels: paths(0, 20) },
+  { name: 'shirt', pixels: paths(20, 28, 10, 22) },
+  { name: 'left-arm', pixels: paths(20, 28, 0, 10) },
+  { name: 'right-arm', pixels: paths(20, 28, 22) },
+  { name: 'left-foot', pixels: paths(28, 32, 0, 16) },
+  { name: 'right-foot', pixels: paths(28, 32, 16) },
+] : [];
 ---
 
-<svg
-  width={size}
-  height={size}
-  viewBox="0 0 32 32"
-  class={className}
-  role="img"
-  aria-label="像素冒险者头像"
-  shape-rendering="crispEdges"
+{sprite ? (
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      {parts.map(({ name, pixels }) => (
+        <g id={`traveler-${name}`}>{pixels.map(([fill, d]) => <path fill={fill} d={d} />)}</g>
+      ))}
+    </defs>
+  </svg>
+) : (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 32 32"
+    class={className}
+    role="img"
+    aria-label="像素冒险者头像"
+    shape-rendering="crispEdges"
 >
-  {Array.from(paths, ([fill, d]) => <path fill={fill} d={d} />)}
-</svg>
+    {paths().map(([fill, d]) => <path fill={fill} d={d} />)}
+  </svg>
+)}

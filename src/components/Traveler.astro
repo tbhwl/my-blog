@@ -1,0 +1,122 @@
+---
+interface Props { stage: 'sky' | 'surface' | 'mine' | 'deep' | 'marker' }
+const { stage } = Astro.props;
+---
+<span class="traveler" data-stage={stage} aria-hidden="true">
+  <svg viewBox="0 0 32 32" shape-rendering="crispEdges" overflow="visible">
+    <use href="#traveler-left-foot" class="boot" />
+    <use href="#traveler-right-foot" class="boot boot--back" />
+    <use href="#traveler-shirt" />
+    <use href="#traveler-left-arm" />
+    <g class="face">
+      <use href="#traveler-head" />
+      <g class="blink">
+        <path d="M10 12h4v2h-4zM18 12h4v2h-4z" fill="#ffdbb5"/>
+        <path d="M11 13h2v1h-2zM19 13h2v1h-2z" fill="#110f20"/>
+      </g>
+    </g>
+    <g class="hand">
+      {stage === 'surface' && (
+        <g class="pickaxe">
+          <path fill="#1d1327" d="M20 28l12-12 4 3-13 12zM24 13h7v2h4v3h3v4h2v7h-3v-5h-3v-3h-4v-3h-6z" />
+          <path stroke="#d88949" stroke-width="2" d="M22 29l11-11"/>
+          <path fill="#9bc6df" d="M25 14h5v2h4v3h3v4h2v3h-1v-2h-2v-3h-3v-2h-3v-2h-5z"/>
+          <path fill="#fff4cf" d="M25 14h5v1h-5zM34 19h3v1h-3z"/>
+        </g>
+      )}
+      {stage === 'mine' && (
+        <g class="lantern">
+          <image href="/images/world/torch.svg" x="25" y="5" width="11" height="22"/>
+          <path d="M30 10h2v4h-2z" fill="#fffbd6"/>
+        </g>
+      )}
+      {stage === 'deep' && (
+        <g class="prize">
+          <path fill="#261350" d="M26 16l5-6 5 6-5 9z"/>
+          <path fill="#45cfff" d="M27 16l4-5 4 5-4 7z"/>
+          <path fill="#7875ff" d="M31 12l4 4-4 7z"/>
+          <path fill="#fff" d="M28 15h2v3h-2zM35 9h1v5h-1zM33 11h5v1h-5z"/>
+        </g>
+      )}
+      <use href="#traveler-right-arm" />
+      {['mine','deep'].includes(stage) && <path fill="#fed19e" stroke="#23172a" d="M23 24h4v-2h5v4h-6v1h-3z" />}
+    </g>
+  </svg>
+  {stage === 'surface' && <i class="chips"></i>}
+</span>
+
+<style>
+  .traveler {
+    display: block;
+    position: absolute;
+    width: 64px;
+    aspect-ratio: 1;
+    pointer-events: none;
+    z-index: 2;
+    image-rendering: pixelated;
+  }
+  svg { width: 100%; height: 100%; }
+  .traveler:not([data-stage="marker"]) .face { animation: look 9s steps(2) infinite; }
+  .blink { opacity: 0; animation: blink 5.7s steps(1) infinite; }
+  @keyframes blink { 46%, 93% { opacity: 1; } 49%, 96% { opacity: 0; } }
+  @keyframes look { 0%, 38%, 54%, 100% { transform: none; } 42%, 50% { transform: translate(-1px, 1px); } 75%, 85% { transform: translateX(1px); } }
+  [data-stage="sky"] {
+    left: calc(100% - var(--house-right) - var(--house-width) * .52);
+    bottom: calc(var(--ground) + 3px);
+    width: clamp(42px, 5vw, 72px);
+    translate: -50% 0;
+    animation: emerge 2.6s steps(32) both;
+  }
+  @keyframes emerge {
+    0%, 18% { opacity: 0; transform: scale(.55); }
+    26% { opacity: 1; transform: scale(.67); }
+    100% { transform: translateX(calc(var(--house-width) * -.64)); }
+  }
+  [data-stage="sky"] .boot { animation: walk .38s .48s steps(2) 5; }
+  [data-stage="sky"] .boot--back { animation-delay: .67s; }
+  @keyframes walk { 50% { transform: translate(1px,-2px); } }
+  .hand { transform-origin: 22px 23px; }
+  [data-stage="surface"] .hand { transform: rotate(var(--swing, -24deg)); }
+  [data-stage="surface"]::before {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 111%;
+    width: 38%;
+    height: 21%;
+    background: linear-gradient(115deg,#502d37 24%,#ea833a 24% 37%,#ffe274 37% 49%,#6a3740 49%);
+    border: 3px solid #341f2b;
+    clip-path: polygon(0 50%,20% 50%,20% 20%,42% 20%,42% 0,80% 0,80% 35%,100% 35%,100% 100%,0 100%);
+  }
+  :is([data-stage="mine"], [data-stage="deep"]) .boot { transform: translateY(var(--step,0px)); }
+  :is([data-stage="mine"], [data-stage="deep"]) .boot--back { transform: translateY(calc(-1 * var(--step,0px))); }
+  .chips {
+    position: absolute;
+    left: 115%;
+    bottom: 5px;
+    background: #ffd483;
+    box-shadow: 9px -4px #c97243, -3px -4px #f69b3d;
+    width: 5px;
+    height: 5px;
+    opacity: var(--impact, 0);
+    transform: translateY(var(--chip-y, 0px));
+  }
+  .lantern { filter: drop-shadow(0 0 4px #ff972b); animation: flame .7s steps(3) infinite alternate; }
+  @keyframes flame { to { filter: drop-shadow(0 0 8px #ff6925); } }
+  .prize { filter: drop-shadow(0 0 4px #69cfff); animation: lift 2s steps(6) infinite alternate; }
+  @keyframes lift { to { transform: translateY(-4px); } }
+  [data-stage="marker"] { width: 28px; }
+  [data-stage="marker"] .blink { animation: none; }
+  @media (max-width: 767px) {
+    .traveler:not([data-stage="marker"]) { width: 48px; }
+    [data-stage="sky"] { animation-name: leave; }
+    @keyframes leave {
+      0%, 18% { opacity: 0; transform: scale(.55); }
+      26% { opacity: 1; transform: scale(.67); }
+      100% { transform: translateX(calc(var(--house-width) * -.5)); }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-stage="sky"] { transform: translateX(calc(var(--house-width) * -.5)); }
+  }
+</style>

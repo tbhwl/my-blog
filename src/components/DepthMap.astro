@@ -1,0 +1,138 @@
+---
+import PixelIcon from './PixelIcon.astro';
+import Traveler from './Traveler.astro';
+
+const levels = [
+  ['sky', '天空', '出生点', 'sun'],
+  ['surface', '地表', '代表作品', 'tree'],
+  ['mine', '洞穴', '冒险日志', 'pick'],
+  ['deep', '深层', '档案与事件', 'gem'],
+  ['lava', '熔岩', '页脚', 'fire'],
+];
+---
+<aside class="depth-map font-pixel" aria-label="世界深度">
+  <button type="button" aria-controls="world-map" aria-expanded="false" title="世界地图">
+    <PixelIcon name="map" size={18} />
+    <span class="sr-only">世界地图</span>
+    <span class="depth-value">0 m</span>
+  </button>
+  <nav id="world-map" aria-label="世界地图">
+    <div class="strata">
+      {levels.map(([id, name, destination, icon]) => (
+        <a href={'#' + id} class={id} aria-label={name + ' · ' + destination} title={destination}>
+          <span><PixelIcon name={icon} size={16} />{name}</span>
+        </a>
+      ))}
+      <div class="locator"><Traveler stage="marker" /></div>
+    </div>
+    <div class="meter">深度 <span class="depth-value">0 m</span></div>
+  </nav>
+</aside>
+
+<style>
+  .depth-map {
+    position: fixed;
+    z-index: 44;
+    top: 52%;
+    right: 14px;
+    transform: translateY(-50%);
+    color: #ffedbd;
+    font-size: 14px;
+    line-height: 1.25;
+    --band: 48px;
+  }
+  nav, button {
+    background: #2c203b;
+    border: 3px solid #180f23;
+    box-shadow: inset 0 3px #624d68, inset 0 -3px #1c122c, 3px 3px #160d22a8;
+    padding: 5px;
+  }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  button {
+    display: none;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+    min-width: 76px;
+    min-height: 44px;
+    padding-inline: 8px;
+    color: inherit;
+  }
+  nav { width: 112px; }
+  .meter { text-align: center; padding: 7px 0 3px; font-size: 13px; }
+  .depth-value { color: #92edff; font-variant-numeric: tabular-nums; }
+  .strata { position: relative; }
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: end;
+    height: var(--band);
+    padding-right: 4px;
+    text-decoration: none;
+    color: #fff9db;
+    image-rendering: pixelated;
+  }
+  a span {
+    display: flex; align-items: center; gap: 4px;
+    padding: 5px 4px;
+    background: #211631e8;
+  }
+  a :global(svg) { color: var(--tint); }
+  a[aria-current], a:hover, a:focus-visible { box-shadow: inset 0 0 0 2px #ffe18a; color: #ffdf74; }
+  .sky { --tint: #ffdc41; background: #76cafa url(/images/world/cloud.svg) left center / 80% auto no-repeat; }
+  :global([data-theme="night"]) .sky { background-color: #343d74; --tint: #fff6cc; }
+  .surface { --tint: #aee878; background: #995936 url(/images/world/meadow.svg) center top / auto 68% repeat-x; }
+  .mine { --tint: #ffaf6a; background: url(/images/world/torch.svg) 8px center / auto 80% no-repeat, #604253 url(/images/world/rock.svg); }
+  .deep { --tint: #69daff; background: #272445 url(/images/world/crystals.svg) left bottom / auto 85% no-repeat; }
+  .lava { --tint: #ff8246; background: #731f34 url(/images/world/lava.svg) center bottom / auto 65% repeat-x; }
+  .locator {
+    position: absolute; top: 0; left: 3px;
+    height: var(--band); width: 30px;
+    pointer-events: none;
+    display: grid;
+    place-items: center;
+    filter: drop-shadow(1px 2px #160f24);
+  }
+  @media (max-width: 1359px), (max-height: 639px) {
+    .depth-map {
+      top: 78px; left: max(10px, env(safe-area-inset-left)); right: auto;
+      transform: none;
+      --band: 44px;
+    }
+    button { display: flex; }
+    button[aria-expanded="false"] + nav, .meter { display: none; }
+    nav { margin-top: 5px; max-height: calc(100dvh - 144px); overflow-y: auto; }
+  }
+  /* 阅读时贴到卡片外侧，透明点击区域仍延伸至内边距。 */
+  @media (max-width: 1299px) {
+    .depth-map[data-reading] {
+      left: env(safe-area-inset-left);
+      display: flex;
+      align-items: start;
+      gap: 10px;
+    }
+    .depth-map[data-reading] button {
+      min-width: 0;
+      min-height: 92px;
+      width: 18px;
+      padding: 4px 0;
+      border-width: 2px 2px 2px 0;
+      box-shadow: 0 2px #160d22a8;
+      flex-direction: column;
+      font-size: 12px;
+      position: relative;
+    }
+    .depth-map[data-reading] button::after { content: ""; position: absolute; inset: 0 -12px 0 0; }
+    .depth-map[data-reading] button :global(svg) { width: 14px; height: 14px; }
+    .depth-map[data-reading] button .depth-value {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      white-space: nowrap;
+    }
+    .depth-map[data-reading] nav { margin-top: 0; }
+  }
+  @media (max-width: 900px) {
+    .depth-map { top: max(10px, env(safe-area-inset-top)); }
+    nav { max-height: calc(100dvh - var(--bar-height) - 72px - env(safe-area-inset-top)); }
+  }
+</style>
