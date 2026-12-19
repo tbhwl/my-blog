@@ -36,7 +36,6 @@
   --accent-3: #ffd84d;
   --bevel-light: rgba(255, 255, 255, 0.9);
   --bevel-dark: rgba(43, 29, 18, 0.22);
-  --backdrop-veil: rgba(255, 244, 214, 0.88);
 
   /* 字体：缝合怪像素字体（Fusion Pixel Font，SIL OFL 1.1 协议，见 public/fonts/） */
   --font-pixel-name: "Fusion Pixel 12px Proportional Simplified Chinese",
@@ -75,7 +74,6 @@
   --accent-3: #ffd84d;
   --bevel-light: rgba(232, 238, 255, 0.16);
   --bevel-dark: rgba(4, 6, 15, 0.45);
-  --backdrop-veil: rgba(11, 16, 38, 0.88);
 }
 
 /* Tailwind v4：把语义色映射成工具类（bg-surface / text-ink / border-line …） */
@@ -143,8 +141,8 @@ img.pixel-art {
   box-shadow: 6px 6px 0 0 var(--shadow);
 }
 
-/* 天空下的内页：蓝灰轮廓、明亮内沿和较暗的底边。只在正文内换色。 */
-main:is(.page, .post-page, .project-page) {
+/* 天空区域、内页和导航共用一套昼夜配色。 */
+:where(main.page, main.post-page, main.project-page, .hotbar, .footer) {
   color: var(--text-main);
   --bg-surface: #e1f4ff;
   --bg-surface-2: #b9def5;
@@ -164,7 +162,7 @@ main:is(.page, .post-page, .project-page) {
   --accent-2: #9adf8d;
   --accent: #ff9f46;
 }
-[data-theme="night"] main:is(.page, .post-page, .project-page) {
+:where([data-theme="night"]) :where(main.page, main.post-page, main.project-page, .hotbar, .footer) {
   --bg-surface: #1b2446;
   --bg-surface-2: #101733;
   --bg-panel: #121b39;
@@ -352,9 +350,44 @@ main .px-bevel:not(.section-heading__icon, .deep-grid *)::after {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: var(--backdrop-veil);
-  backdrop-filter: blur(2px);
+  background: var(--bg-panel);
   border-bottom: 3px solid var(--line);
+  box-shadow: inset 0 -3px var(--bevel-dark), inset 0 2px var(--bevel-light);
+}
+
+/* 首页快捷栏随地层变化，当前入口始终保留金色。 */
+.hotbar[data-zone="surface"] {
+  --bg-panel: #47272a;
+  --bg-surface: #653b31;
+  --text-main: #fff1d0;
+  --link: #ffcf71;
+  --line: #28141d;
+  --shadow: #301821;
+  --bevel-light: #bc8053;
+  --bevel-dark: #361e24;
+  --title-shadow: #24131b;
+}
+.hotbar[data-zone="mine"], .hotbar:has(+ .notfound) {
+  --bg-panel: #251e33;
+  --bg-surface: #39304f;
+  --text-main: #fff2d8;
+  --link: #b5ebff;
+  --line: #100e21;
+  --shadow: #151024;
+  --bevel-light: #72628d;
+  --bevel-dark: #19152e;
+  --title-shadow: #100e21;
+}
+.hotbar[data-zone="lava"] {
+  --bg-panel: #221521;
+  --bg-surface: #452538;
+  --text-main: #ffe5ba;
+  --link: #ffb65e;
+  --line: #180e1b;
+  --shadow: #100b1d;
+  --bevel-light: #a65d50;
+  --bevel-dark: #301927;
+  --title-shadow: #100b1d;
 }
 .hotbar__inner {
   max-width: 1080px;
@@ -363,19 +396,26 @@ main .px-bevel:not(.section-heading__icon, .deep-grid *)::after {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 16px;
+  padding: 8px max(16px, env(safe-area-inset-right)) 9px max(16px, env(safe-area-inset-left));
 }
 .hotbar__brand {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   font-family: var(--font-pixel-name);
   -webkit-font-smoothing: none;
   font-size: 18px;
-  color: var(--text-main);
   text-decoration: none;
-  text-shadow: 2px 2px 0 var(--title-shadow);
+  text-shadow: 2px 2px var(--title-shadow);
   white-space: nowrap;
+}
+.hotbar__brand svg {
+  box-sizing: content-box;
+  color: var(--star);
+  background: var(--line);
+  border: 2px solid var(--line);
+  padding: 3px;
+  box-shadow: inset 0 0 0 2px var(--bevel-light), 2px 2px var(--shadow);
 }
 .hotbar__slots {
   display: flex;
@@ -385,116 +425,86 @@ main .px-bevel:not(.section-heading__icon, .deep-grid *)::after {
   margin: 0;
   padding: 0;
 }
-.hotbar__slot {
+.hotbar__slot, .theme-toggle {
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 12px;
-  font-family: var(--font-pixel-name);
+  justify-content: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 clamp(7px, 1vw, 13px);
+  font: 14px/1.25 var(--font-pixel-name);
   -webkit-font-smoothing: none;
-  font-size: 14px;
   color: var(--text-main);
   text-decoration: none;
   border: 2px solid var(--line);
   background: var(--bg-surface);
-  box-shadow: 2px 2px 0 0 var(--shadow);
+  box-shadow: inset 2px 2px var(--bevel-light), inset -2px -3px var(--bevel-dark), 2px 2px var(--shadow);
   white-space: nowrap;
 }
-.hotbar__slot:hover {
-  background: var(--accent-3);
-  color: #2b1d12;
-  transform: translateY(-2px);
+.hotbar__slot svg { color: var(--link); }
+.theme-toggle {
+  width: 44px;
+  padding: 0;
+  cursor: pointer;
+  color: var(--link);
 }
-.hotbar__slot:active {
-  transform: translate(2px, 2px);
-  box-shadow: 0 0 0 0 var(--shadow);
-}
+.hotbar :focus-visible { outline: 2px dashed var(--link); outline-offset: 1px; }
 .hotbar__slot[aria-current="page"] {
-  background: var(--accent-3);
-  color: #2b1d12;
-  box-shadow: 0 0 0 3px var(--accent-3), 3px 3px 0 0 var(--shadow);
+  color: #31202a;
+  background: #ffda67;
+  box-shadow: inset 2px 2px #fff4ae, inset -2px -4px #da8738, 2px 2px var(--shadow);
+}
+.hotbar__slot[aria-current="page"] svg { color: inherit; }
+@media (hover: hover) {
+  .hotbar__slot:hover, .theme-toggle:hover {
+    transform: translateY(-2px);
+    border-color: var(--link);
+  }
+}
+.hotbar .hotbar__slot:active, .theme-toggle:active {
+  transform: translate(1px, 2px);
+  box-shadow: inset 0 2px var(--shadow);
 }
 
-/* 手机及窄平板：七个快捷栏按钮等宽排列 */
+/* 窄屏快捷栏和页脚共用相同的底部预留高度。 */
 @media (max-width: 900px) {
+  :root {
+    --bar-height: calc(73px + env(safe-area-inset-bottom));
+    scroll-padding-bottom: calc(var(--bar-height) + 8px);
+  }
   .hotbar {
     position: fixed;
-    top: auto;
-    bottom: 0;
-    left: 0;
-    right: 0;
+    inset: auto 0 0;
     border-bottom: none;
     border-top: 3px solid var(--line);
     padding-bottom: env(safe-area-inset-bottom);
   }
   .hotbar__inner {
     justify-content: center;
-    padding: 8px max(8px, env(safe-area-inset-right)) 8px max(8px, env(safe-area-inset-left));
+    padding: 6px max(6px, env(safe-area-inset-right)) 8px max(6px, env(safe-area-inset-left));
   }
-  .hotbar nav {
-    width: 100%;
-    max-width: 520px;
-  }
+  .hotbar nav { width: min(100%, 540px); }
   .hotbar__slots {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 4px;
+    gap: clamp(3px, 1vw, 6px);
   }
-  .hotbar__slots > li {
-    min-width: 0;
-  }
-  .hotbar__brand {
-    display: none;
-  }
-  .hotbar__slot {
+  .hotbar__brand { display: none; }
+  .hotbar__slot, .theme-toggle {
     flex-direction: column;
-    gap: 2px;
-    font-size: clamp(10px, 2.8vw, 12px);
-    padding: 4px 0;
-    min-width: 0;
+    gap: 3px;
+    font-size: clamp(10px, 3vw, 12px);
+    padding: 0 0 2px;
     width: 100%;
     height: 56px;
-    justify-content: center;
   }
-  .hotbar__slot svg {
-    flex-shrink: 0;
-    width: 22px;
-    height: 22px;
-  }
-  .hotbar .theme-toggle {
-    width: 100%;
-    height: 56px;
-    justify-content: center;
-    padding: 0;
-  }
-  body {
-    padding-bottom: calc(82px + env(safe-area-inset-bottom));
-  }
+  .hotbar__slot svg { width: 22px; height: 22px; }
 }
-
-/* ============================================================
-   主题切换按钮
-   ============================================================ */
 
 ::view-transition {
   pointer-events: none;
 }
 
-.theme-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 6px;
-  background: var(--bg-surface);
-  border: 2px solid var(--line);
-  box-shadow: 2px 2px 0 0 var(--shadow);
-  cursor: pointer;
-  color: var(--text-main);
-}
-.theme-toggle:active {
-  transform: translate(2px, 2px);
-  box-shadow: 0 0 0 0 var(--shadow);
-}
 .theme-icon {
   display: none;
 }
@@ -735,7 +745,7 @@ main .px-bevel:not(.section-heading__icon, .deep-grid *)::after {
 .return-home::after { bottom: 8px; right: 5px; }
 @media (max-width: 900px) {
   .return-home {
-    bottom: calc(86px + env(safe-area-inset-bottom));
+    bottom: calc(var(--bar-height) + 12px);
     right: max(8px, env(safe-area-inset-right));
     width: 44px;
     height: 44px;
@@ -761,7 +771,7 @@ main .px-bevel:not(.section-heading__icon, .deep-grid *)::after {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .post-card:hover, .project-card:hover { transform: none; }
+  .post-card:hover, .project-card:hover, .hotbar__slot:hover, .theme-toggle:hover { transform: none; }
   main .px-card, main .px-card *, main .px-card::after { transition: none !important; }
   .hero__decor > div { animation: none !important; }
 }

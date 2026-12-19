@@ -10,7 +10,6 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="footer">
-  <div class="px-terrain px-terrain--lava" aria-hidden="true"></div>
   <div class="footer__inner">
     <div class="footer__grid">
       <section class="footer__col">
@@ -22,7 +21,7 @@ const year = new Date().getFullYear();
           以「探索一个属于自己的世界」为设计概念的个人像素世界：展示项目、记录学习与生活。
         </p>
       </section>
-      <section class="footer__col">
+      <section class="footer__col footer__nav">
         <h2 class="footer__title font-pixel">探索</h2>
         <ul class="footer__links">
           {
@@ -52,7 +51,7 @@ const year = new Date().getFullYear();
           }
         </ul>
       </section>
-      <section class="footer__col">
+      <section class="footer__col footer__connect">
         <h2 class="footer__title font-pixel">连接</h2>
         <ul class="footer__links">
           <li>
@@ -88,81 +87,128 @@ const year = new Date().getFullYear();
 
 <style>
   .footer {
+    position: relative;
     background: var(--bg-panel);
     border-top: 3px solid var(--line);
+    box-shadow: inset 0 3px var(--bevel-light);
+    padding-bottom: var(--bar-height, 0px);
   }
-  :global(.page-home) + .footer {
+  /* 天空下的内页用远山和树林收尾，首页保留深层的熔岩边缘。 */
+  .footer::before {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: auto 0 100%;
+    height: 60px;
+    margin-bottom: 3px;
+    background:
+      url('/images/world/forest.svg') center bottom / auto 40px repeat-x,
+      url('/images/world/mountains.svg') center bottom / auto 60px repeat-x;
+    image-rendering: pixelated;
+  }
+  :global([data-theme="night"]) .footer::before { filter: brightness(.55) hue-rotate(38deg); }
+  :global(.page-home) + .footer, :global(.notfound) + .footer {
     --bg-panel: #221521;
+    --bg-surface: #402335;
     --text-main: #ffe5ba;
     --text-soft: #f5d6b5;
     --text-faint: #d2b7ae;
     --title-shadow: #100b1d;
-    --link: #ffb65e;
-    --line-soft: #9a6455;
-    border-color: #281729;
+    --link: #ffbd72;
+    --line-soft: #965c51;
+    --line: #180e1b;
+    --shadow: #100b1d;
+    --bevel-light: #874336;
+    background-image: linear-gradient(#411e3299, transparent 96px);
   }
-  :global(.page-home) + .footer .px-terrain { display: none; }
+  :global(.page-home) + .footer::before, :global(.notfound) + .footer::before { display: none; }
   .footer__inner {
     max-width: 1080px;
     margin-inline: auto;
-    padding: 40px 16px 48px;
+    padding: 36px max(20px, env(safe-area-inset-right)) 34px max(20px, env(safe-area-inset-left));
   }
   .footer__grid {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1fr;
-    gap: 32px;
+    grid-template-columns: 1.55fr 1fr 1.3fr .68fr;
+    gap: clamp(20px, 3vw, 40px);
   }
   .footer__title {
-    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 17px;
     color: var(--text-main);
-    margin-bottom: 12px;
-    text-shadow: 2px 2px 0 var(--title-shadow);
+    margin-bottom: 10px;
+    text-shadow: 2px 2px var(--title-shadow);
+  }
+  .footer__title::after {
+    content: "";
+    flex: 1;
+    border-top: 2px dashed var(--line-soft);
   }
   .footer__text {
     font-size: 14px;
     color: var(--text-soft);
-    line-height: 1.8;
+    line-height: 1.85;
+    text-wrap: pretty;
     margin-top: 6px;
   }
   .footer__links {
+    display: grid;
+    gap: 4px;
     list-style: none;
     margin: 0;
     padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
   }
+  .footer__nav .footer__links { grid-template-columns: repeat(2, 1fr); }
   .footer__links a {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
+    min-height: 34px;
+    font-size: 14px;
+    line-height: 1.5;
     color: var(--text-soft);
     text-decoration: none;
-    font-size: 14px;
   }
-  .footer__links a:hover {
+  .footer__links :global(svg) { flex-shrink: 0; color: var(--link); }
+  .footer__connect .footer__links { gap: 10px; }
+  .footer__connect a {
+    justify-content: center;
+    min-height: 38px;
+    font-family: var(--font-pixel-name);
+    color: var(--text-main);
+    background: var(--bg-surface);
+    border: 2px solid var(--line);
+    box-shadow: inset 0 0 0 2px var(--bevel-light), 2px 2px var(--shadow);
+  }
+  .footer a:hover {
     color: var(--link);
     text-decoration: underline;
-    text-underline-offset: 3px;
+    text-underline-offset: 4px;
   }
+  .footer a:focus-visible { outline-color: var(--link); }
   .footer__legal {
-    margin-top: 36px;
-    padding-top: 16px;
-    border-top: 3px dashed var(--line-soft);
+    margin-top: 26px;
+    padding: 16px 46px 0 0;
+    border-top: 2px dashed var(--line-soft);
     font-size: 12.5px;
     color: var(--text-faint);
     line-height: 1.9;
   }
-  .footer__legal a {
-    color: var(--text-soft);
+  .footer__legal a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 900px) {
+    .footer__inner { padding-block: 26px 20px; }
+    .footer__grid { grid-template-columns: 1fr 1fr; gap: 22px 32px; }
+    .footer__links a { min-height: 44px; }
+    .footer__legal { padding-right: 0; padding-bottom: 42px; }
   }
-  @media (max-width: 767px) {
-    .footer__grid {
-      grid-template-columns: 1fr 1fr;
-      gap: 24px;
-    }
-    .footer__inner {
-      padding-top: 28px;
-    }
+  @media (max-width: 600px) {
+    .footer__inner { padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); }
+    .footer__grid { grid-template-columns: 1fr; gap: 18px; }
+    .footer__title { margin-bottom: 5px; }
+    .footer__nav .footer__links { grid-template-columns: repeat(3, 1fr); }
+    .footer__connect .footer__links { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .footer__legal { margin-top: 22px; }
   }
 </style>

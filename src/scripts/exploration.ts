@@ -3,14 +3,33 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const desktop = window.matchMedia('(min-width: 901px)');
 let hills: HTMLElement | null;
 let returnButton: HTMLButtonElement | null;
+let hotbar: HTMLElement | null;
+let layers: { element: HTMLElement; zone: string; top: number }[] = [];
 let frame = 0;
 let speechTimer: number | undefined;
+
+// 只在首页布局改变时测量各层位置，滚动时复用已有的动画帧。
+function measureLayers() {
+  for (const layer of layers) {
+    layer.top = layer.element.getBoundingClientRect().top + window.scrollY;
+  }
+  onScroll();
+}
+
+const layerObserver = new ResizeObserver(measureLayers);
 
 function paintScroll() {
   frame = 0;
   const y = Math.max(0, window.scrollY);
   const hidden = y < window.innerHeight * 0.8;
   if (returnButton && returnButton.hidden !== hidden) returnButton.hidden = hidden;
+  if (hotbar && layers.length) {
+    // 高屏首屏保持天空色，页脚进入可视区时提前接上熔岩色。
+    const focus = y + Math.min(400, window.innerHeight / 2);
+    const lowerEdge = y + window.innerHeight - 120;
+    const zone = layers.find((layer) => (layer.zone === 'lava' ? lowerEdge : focus) >= layer.top)?.zone ?? 'sky';
+    if (hotbar.dataset.zone !== zone) hotbar.dataset.zone = zone;
+  }
   if (hills) {
     const shift = reducedMotion.matches || !desktop.matches ? 0 : Math.min(52, Math.round(y * 0.11));
     hills.style.transform = `translateY(${shift}px)`;
@@ -29,8 +48,20 @@ const sceneObserver = new IntersectionObserver((entries) => {
 
 function bindScene() {
   sceneObserver.disconnect();
+  layerObserver.disconnect();
+  hotbar = document.querySelector('.hotbar');
+  layers = [];
   const scene = document.querySelector('.hero');
-  if (scene) sceneObserver.observe(scene);
+  if (scene) {
+    sceneObserver.observe(scene);
+    // 从最深处向上匹配，洞穴和深层共用岩板配色。
+    for (const [selector, zone] of [['.footer', 'lava'], ['.zone--mine', 'mine'], ['.zone--surface', 'surface']]) {
+      const element = document.querySelector<HTMLElement>(selector);
+      if (element) layers.push({ element, zone, top: 0 });
+    }
+    document.querySelectorAll('.page-home > section').forEach((section) => layerObserver.observe(section));
+    measureLayers();
+  }
   hills = document.querySelector('[data-hills]');
   returnButton = document.querySelector('.return-home');
   onScroll();
