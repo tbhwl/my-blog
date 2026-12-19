@@ -1,3 +1,68 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 17" shape-rendering="crispEdges" >
-<path fill="#473040" d="M1 14v-4h2V8h4V5h2V0h3v5h2V1h3v6h3v3h2v4h-5v3h-5v-2h-2v2H3v-3z"/><path fill="#fff5df" d="M2 13v-2h3V9h3V7h2V1h1v6h4V2h1v6h3v3h2v2h-6v3h-2v-3H8v2H4v-2z"/><path fill="#c8acb9" d="M4 13h5v2H4zM12 12h3v2h-3z"/><path fill="#41223d" d="M16 9h2v2h-2z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 26" shape-rendering="crispEdges" fill="#39283e">
+  <!-- 每格 30 × 26。朝右的三分之二侧脸，耳朵、眼睛和四肢分帧组合。 -->
+  <defs>
+    <g id="ears">
+      <path d="M12 12V9h-2V6H9V2h1V1h3v1h1v1h1v2h1v3h1v4zm6-2V4h1V1h1V0h3v1h1v5h-1v3h-1v2z"/>
+      <path fill="#fff6e4" d="M13 11V8h-2V5h-1V2h3v2h1v2h1v4zm6-1V5h1V2h1V1h2v5h-1v3z"/>
+      <path fill="#ff9d99" d="M11 3h1v1h1v2h1v3h-1V7h-1V5h-1zm9 5V5h1V2h1v4h-1v2z"/>
+    </g>
+    <g id="listen">
+      <path d="M13 13h-3v-2H7V9H5V6h1V5h4v1h3v2h2v2h2v3zm5-3V5h1V2h1V1h3v1h1v4h-1v4z"/>
+      <path fill="#fff6e4" d="M13 12h-2v-2H8V8H6V6h4v1h2v2h2v3zm6-2V5h1V3h1V2h2v4h-1v4z"/>
+      <path fill="#ff9d99" d="M7 7h3v1h2v1h1v2h-2V9H9V8H7zm13 1V5h1V3h1v3h-1v2z"/>
+    </g>
+    <g id="face">
+      <path d="M10 13h1v-2h2V9h3V8h6v1h2v2h1v2h1v5h-1v2h-2v1h-9v-1h-2v-1h-2z"/>
+      <path fill="#e5cbd4" d="M11 13h1v-2h2v-1h2V9h6v1h1v1h1v2h1v5h-1v1h-2v1h-8v-1h-2v-1h-1z"/>
+      <path fill="#fff6e4" d="M12 13h1v-2h1v-1h2V9h6v1h1v1h1v2h1v5h-3v1h-7v-1h-2v-1h-1z"/>
+      <path fill="#fff" d="M15 11h2v-1h4v1h-3v1h-3z"/>
+      <path fill="#ffa59a" d="M13 16h3v2h-3zm10 0h2v2h-2z"/>
+      <path fill="#b85d61" d="M19 15h2v1h-2z"/>
+      <path fill="#734150" d="M18 16h1v1h-1zm1 1h2v1h-2zm2-1h1v1h-1z"/>
+    </g>
+    <g id="awake">
+      <use href="#face"/>
+      <path fill="#291e35" d="M15 12h3v4h-3zm7 0h2v4h-2z"/>
+      <path fill="#fff" d="M16 13h1v1h-1zm6 0h1v1h-1z"/>
+    </g>
+    <g id="blink">
+      <use href="#face"/>
+      <path d="M15 15h3v1h-3zm7 0h2v1h-2z"/>
+    </g>
+    <g id="body">
+      <path d="M3 21v-3h1v-1h2v-2h1v-2h3v-1h7v2h3v7h-2v2H6v-1H4v-1z"/>
+      <path fill="#d5bacc" d="M4 21v-3h3v-2h1v-2h3v-1h5v2h3v6h-2v1H7v-1z"/>
+      <path fill="#fff6e4" d="M4 18h2v2H4zm3 2v-4h1v-2h3v-1h3v4h-2v2h-2v1z"/>
+      <path fill="#fff" d="M8 15h3v1H8z"/>
+    </g>
+    <g id="feet">
+      <path d="M6 21h6v1h3v-2h7v2h1v2h-7v-1h-2v1H7v-1H6z"/>
+      <path fill="#fff6e4" d="M7 21h4v1h2v1H7zm9 0h2v2h-2zm4 0h1v1h1v1h-2z"/>
+      <path fill="#d5bacc" d="M7 21h2v1H7zm8 0h1v2h-1z"/>
+    </g>
+    <g id="sit"><use href="#body"/><use href="#feet"/></g>
+  </defs>
+  <!-- 端坐、侧耳、眨眼 -->
+  <g><use href="#sit"/><use href="#ears"/><use href="#awake"/></g>
+  <g transform="translate(30)"><use href="#sit"/><use href="#listen"/><use href="#awake"/></g>
+  <g transform="translate(60)"><use href="#sit"/><use href="#ears"/><use href="#blink"/></g>
+  <!-- 蓄力、蹬腿、收脚 -->
+  <g transform="translate(90)">
+    <use href="#body" y="1"/><use href="#feet"/><use href="#listen" x="1" y="2"/><use href="#awake" x="1" y="2"/>
+  </g>
+  <g transform="translate(120)">
+    <path d="M1 22h3v-2h3v-2h6v3h-3v2H7v2H1zm15-4h6v1h4v1h2v3h-6v-1h-4v-1h-2z"/>
+    <path fill="#fff6e4" d="M2 23h3v-2h3v-2h3v2H9v1H6v2H2zm16-4h3v1h4v1h2v1h-4v-1h-4z"/>
+    <use href="#body" y="-2"/><use href="#listen" x="2" y="-1"/><use href="#awake" x="2" y="-1"/>
+  </g>
+  <g transform="translate(150)">
+    <use href="#body" y="-1"/><use href="#feet" x="1" y="-1"/><use href="#listen" x="1"/><use href="#awake" x="1"/>
+  </g>
+  <!-- 低头嗅草、抬头张望 -->
+  <g transform="translate(180)">
+    <use href="#sit"/><use href="#listen" x="2" y="3"/><use href="#blink" x="2" y="3"/>
+  </g>
+  <g transform="translate(210)">
+    <use href="#sit"/><use href="#ears" x="1"/><use href="#awake" x="1" y="-1"/>
+  </g>
 </svg>

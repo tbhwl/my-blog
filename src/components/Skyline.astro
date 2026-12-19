@@ -18,7 +18,7 @@ import PixelIcon from './PixelIcon.astro';
   <div class="leaf"></div><div class="leaf leaf--right"></div>
   <div class="butterfly"></div>
   <div class="night-air"><div class="fireflies"></div></div>
-  <div class="rabbit"></div>
+  <div class="rabbit"><i></i></div>
   <div class="meadow"></div>
   <Traveler stage="sky" />
 </div>
@@ -153,14 +153,32 @@ import PixelIcon from './PixelIcon.astro';
     background-size: auto 100%;
   }
   .rabbit {
-    width: 46px;
-    height: 37px;
-    bottom: 21px;
-    left: 32%;
-    background: url('/images/world/rabbit.svg') center / contain no-repeat;
-    animation: hop 14s steps(36) infinite;
+    --stride: min(4.5vw, 66px);
+    --rise: 22px;
+    --cycle: 10s;
+    width: 60px;
+    aspect-ratio: 30 / 26;
+    bottom: var(--ground);
+    left: clamp(24%, 41% - 128px, 28%);
     z-index: 1;
+    animation: scamper var(--cycle) linear infinite;
   }
+  .rabbit::before {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 17%;
+    width: 66%;
+    height: 8%;
+    background: #251d39a8;
+  }
+  .rabbit i {
+    display: block;
+    height: 100%;
+    background: url('/images/world/rabbit.svg') 0 0 / 800% 100% no-repeat;
+    animation: rabbit-pose var(--cycle) steps(1) infinite, hop var(--cycle) linear infinite;
+  }
+  :global([data-theme="night"]) .rabbit i { filter: brightness(.92) hue-rotate(-12deg); }
   :global([data-theme="night"]) .sky-switch { filter: drop-shadow(3px 4px #716caa); }
   :global([data-theme="night"]) .sun { transform: translateY(min(24vh, 180px)); opacity: 0; }
   :global([data-theme="night"]) :is(.moon, .night-air) { transform: none; opacity: 1; }
@@ -283,13 +301,34 @@ import PixelIcon from './PixelIcon.astro';
   }
   @keyframes drift { to { transform: translateX(5vw); } }
   @keyframes flicker { to { opacity: .35; transform: translateY(-13px); } }
+  /* 两次短跳后停下嗅草，转身时只翻一次，影子始终留在地面。 */
+  @keyframes scamper {
+    0%, 15% { transform: translateX(0); }
+    20%, 21% { transform: translateX(var(--stride)); }
+    25%, 56% { transform: translateX(calc(2 * var(--stride))); animation-timing-function: step-end; }
+    57%, 62% { transform: translateX(calc(2 * var(--stride))) scaleX(-1); }
+    68%, 69% { transform: translateX(var(--stride)) scaleX(-1); }
+    73%, 89% { transform: scaleX(-1); animation-timing-function: step-end; }
+    90%, 100% { transform: none; }
+  }
   @keyframes hop {
-    0%, 10% { transform: translate(0); }
-    18% { transform: translate(5vw, -18px); }
-    26%, 50% { transform: translate(10vw, 0); }
-    51%, 60% { transform: translate(10vw, 0) scaleX(-1); }
-    68% { transform: translate(5vw, -18px) scaleX(-1); }
-    76%, 99% { transform: translate(0) scaleX(-1); }
+    0%, 15%, 20%, 21%, 25%, 62%, 68%, 69%, 73%, 100% {
+      transform: none;
+      animation-timing-function: ease-out;
+    }
+    17.5%, 65% { transform: translateY(calc(-1 * var(--rise))); animation-timing-function: ease-in; }
+    23%, 71% { transform: translateY(calc(-.56 * var(--rise))); animation-timing-function: ease-in; }
+  }
+  /* 八格像素画。背景位置按七段等分，以免在两帧之间露出接缝。 */
+  @keyframes rabbit-pose {
+    0%, 6%, 11%, 26%, 34%, 49%, 58%, 74%, 84%, 91%, 97% { background-position-x: 0; }
+    3%, 27%, 41%, 46%, 53%, 79% { background-position-x: calc(100% / 7); }
+    9.5%, 32.5%, 95.5% { background-position-x: calc(200% / 7); }
+    14%, 20%, 25%, 56%, 61%, 68%, 73%, 89% { background-position-x: calc(300% / 7); }
+    15%, 21%, 62%, 69% { background-position-x: calc(400% / 7); }
+    17%, 23%, 65%, 71% { background-position-x: calc(500% / 7); }
+    38%, 43% { background-position-x: calc(600% / 7); }
+    29%, 36%, 48%, 81% { background-position-x: 100%; }
   }
   @media (max-width: 767px) {
     .leaf--right, .flock i:nth-child(3) { display: none; }
@@ -306,7 +345,7 @@ import PixelIcon from './PixelIcon.astro';
     .oak--small { width: 18vw; left: 13%; }
     .oak--right { right: -12%; }
     .meadow { height: 48px; }
-    .rabbit { width: 32px; height: 25px; bottom: 16px; left: 28%; }
+    .rabbit { width: 45px; left: 23%; --stride: 4vw; --rise: 14px; }
     .hero__decor { --ground: 14px; }
   }
 </style>
