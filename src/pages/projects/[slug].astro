@@ -34,7 +34,7 @@ const statusMeta = {
 ---
 
 <BaseLayout title={name} description={description}>
-  <main id="main" class="project-page">
+  <main id="main" class="project-page" data-pagefind-body>
     <div class="project-page__inner">
       <p class="crumb font-pixel">
         <a href="/projects/"><PixelIcon name="arrow" size={14} /> 返回作品列表</a>
@@ -178,7 +178,7 @@ const statusMeta = {
           </section>
         </div>
 
-        <aside class="project-aside">
+        <aside class="project-aside" data-pagefind-ignore>
           <div class="px-card px-bevel aside-card">
             <h2 class="aside-card__title font-pixel">状态说明</h2>
             {isWorldParser ? (
@@ -206,7 +206,14 @@ const statusMeta = {
 <script>
   // 图片查看器：点击放大、放大/缩小、ESC 关闭（无截图时不影响页面）
   import { initImageViewer } from '@/scripts/post-enhance';
-  initImageViewer();
+  function initProject() {
+    const page = document.querySelector<HTMLElement>('.project-page');
+    if (!page || page.dataset.enhanced) return;
+    page.dataset.enhanced = 'true';
+    initImageViewer(page);
+  }
+  document.addEventListener('astro:page-load', initProject);
+  initProject();
 </script>
 
 <style>

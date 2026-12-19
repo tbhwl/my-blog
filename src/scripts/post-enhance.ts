@@ -29,7 +29,7 @@ export function initToc(contentRoot: Element, tocRoot: Element): void {
     const base = slugify(h.textContent ?? '');
     const count = used.get(base) ?? 0;
     used.set(base, count + 1);
-    const id = count === 0 ? base : `${base}-${count + 1}`;
+    const id = h.id || (count === 0 ? base : `${base}-${count + 1}`);
     h.id = id;
 
     const a = document.createElement('a');
@@ -50,6 +50,7 @@ export function initToc(contentRoot: Element, tocRoot: Element): void {
     { rootMargin: '-90px 0px -70% 0px' },
   );
   for (const h of headings) observer.observe(h);
+  document.addEventListener('astro:before-swap', () => observer.disconnect(), { once: true });
 }
 
 /** 阅读进度条 */
@@ -60,6 +61,7 @@ export function initReadingProgress(bar: HTMLElement): void {
     bar.style.width = `${max > 0 ? (window.scrollY / max) * 100 : 0}%`;
   };
   window.addEventListener('scroll', update, { passive: true });
+  document.addEventListener('astro:before-swap', () => window.removeEventListener('scroll', update), { once: true });
   update();
 }
 
@@ -93,14 +95,14 @@ export function initCodeCopy(scope: ParentNode = document): void {
 
 /** 图片点击放大查看器（放大 / 缩小 / 滚轮缩放 / ESC 关闭） */
 export function initImageViewer(scope: ParentNode = document): void {
-  const targets = Array.from(scope.querySelectorAll<HTMLImageElement>('img[data-zoom]'));
+  const targets = Array.from(scope.querySelectorAll<HTMLImageElement>('img[data-zoom], .prose img'));
   if (targets.length === 0) return;
 
   const dialog = document.createElement('dialog');
   dialog.className = 'img-viewer';
   dialog.innerHTML = `
     <div class="img-viewer__bar">
-      <span class="img-viewer__title font-pixel">地图查看器</span>
+      <span class="img-viewer__title font-pixel">图片查看器</span>
       <div class="img-viewer__controls">
         <button type="button" data-act="out" class="px-btn px-btn--ghost px-btn--sm" aria-label="缩小">−</button>
         <button type="button" data-act="in" class="px-btn px-btn--sm" aria-label="放大">+</button>
@@ -110,6 +112,10 @@ export function initImageViewer(scope: ParentNode = document): void {
     <div class="img-viewer__stage"><img alt="查看中的图片" class="pixel-art" /></div>
   `;
   document.body.appendChild(dialog);
+  document.addEventListener('astro:before-swap', () => {
+    if (dialog.open) dialog.close();
+    dialog.remove();
+  }, { once: true });
 
   const img = dialog.querySelector('img')!;
   const stage = dialog.querySelector<HTMLElement>('.img-viewer__stage')!;

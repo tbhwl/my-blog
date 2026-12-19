@@ -41,20 +41,23 @@ import SectionHeading from '@/components/SectionHeading.astro';
     sub_results?: Array<{ title?: string; url?: string; excerpt?: string }>;
   }
 
-  const form = document.getElementById('search-form') as HTMLFormElement | null;
-  const input = document.getElementById('search-input') as HTMLInputElement | null;
-  const resultsEl = document.getElementById('search-results') as HTMLUListElement | null;
-  const metaEl = document.getElementById('search-meta');
-  const statusEl = document.getElementById('search-status');
+  interface PagefindModule {
+    search: (term: string) => Promise<{
+      results: Array<{ data: () => Promise<PagefindResultData> }>;
+    }>;
+  }
 
-  let pagefindPromise: Promise<any> | null = null;
+  let pagefindPromise: Promise<PagefindModule> | null = null;
 
   function loadPagefind() {
     if (!pagefindPromise) {
       // pagefind 的 JS 由 postbuild 生成到 dist/，构建期不存在，禁止 Vite 静态解析。
       // 模块导出命名函数 search()，无需实例化。
       const pagefindUrl = '/pagefind/pagefind.js';
-      pagefindPromise = import(/* @vite-ignore */ pagefindUrl);
+      pagefindPromise = import(/* @vite-ignore */ pagefindUrl).catch((error) => {
+        pagefindPromise = null;
+        throw error;
+      });
     }
     return pagefindPromise;
   }
@@ -63,34 +66,46 @@ import SectionHeading from '@/components/SectionHeading.astro';
     return text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
   }
 
-  async function runSearch(term: string) {
-    if (!resultsEl || !metaEl || !statusEl) return;
-    if (!term.trim()) {
-      resultsEl.innerHTML = '';
-      metaEl.textContent = '';
-      statusEl.innerHTML = '<p>输入关键词开始搜索。</p>';
-      return;
+  function initSearch() {
+    const form = document.getElementById('search-form') as HTMLFormElement | null;
+    const input = document.getElementById('search-input') as HTMLInputElement | null;
+    const resultsEl = document.getElementById('search-results') as HTMLUListElement | null;
+    const metaEl = document.getElementById('search-meta');
+    const statusEl = document.getElementById('search-status');
+    if (!form || !input || !resultsEl || !metaEl || !statusEl || form.dataset.initialized) return;
+    form.dataset.initialized = 'true';
+
+    let timer: number | undefined;
+    let requestId = 0;
+
+    function scheduleSearch(immediate = false) {
+      window.clearTimeout(timer);
+      const term = input!.value.trim();
+      const id = ++requestId;
+      resultsEl!.innerHTML = '';
+      metaEl!.textContent = '';
+      statusEl!.textContent = term ? '正在搜索……' : '输入关键词开始搜索。';
+      if (!term) return;
+      if (immediate) void runSearch(term, id);
+      else timer = window.setTimeout(() => void runSearch(term, id), 300);
     }
-    try {
-      const PF = await loadPagefind();
-      const search = (PF as any).search as (term: string) => Promise<{
-        results: Array<{ data: () => Promise<PagefindResultData> }>;
-      }>;
-      const searchResult = await search(term);
-      if (!searchResult || searchResult.results.length === 0) {
-        metaEl.textContent = '';
-        resultsEl.innerHTML = '';
-        statusEl.innerHTML = '<p>没有找到相关内容。换一个关键词试试？</p>';
-        return;
-      }
-      metaEl.textContent = `找到 ${searchResult.results.length} 个结果`;
-      const dataList: PagefindResultData[] = [];
-      for (const item of searchResult.results.slice(0, 12)) {
-        const data = await item.data();
-        dataList.push(data);
-      }
-      resultsEl.innerHTML = dataList
-        .map((d) => {
+
+    async function runSearch(term: string, id: number) {
+      const isCurrent = () => id === requestId && form!.isConnected;
+      try {
+        const PF = await loadPagefind();
+        if (!isCurrent()) return;
+        const searchResult = await PF.search(term);
+        if (!isCurrent()) return;
+        if (searchResult.results.length === 0) {
+          statusEl!.textContent = '没有找到相关内容。换一个关键词试试？';
+          return;
+        }
+        const dataList = await Promise.all(searchResult.results.map((item) => item.data()));
+        if (!isCurrent()) return;
+        metaEl!.textContent = `找到 ${dataList.length} 个结果`;
+        resultsEl!.innerHTML = dataList
+          .map((d) => {
           const subs = (d.sub_results ?? [])
             .slice(0, 4)
             .map((s) => `<li><a href="${escapeHtml(s.url ?? d.url)}"><span>${s.title ? escapeHtml(s.title) : ''}</span></a></li>`)
@@ -101,28 +116,24 @@ import SectionHeading from '@/components/SectionHeading.astro';
               ${d.excerpt ? `<p class="search-result__excerpt">${d.excerpt}</p>` : ''}
               ${subs ? `<ul class="search-result__subs">${subs}</ul>` : ''}
             </li>`;
-        })
-        .join('');
-      statusEl.innerHTML = '';
-    } catch (err) {
-      metaEl.textContent = '';
-      resultsEl.innerHTML = '';
-      statusEl.innerHTML =
-        '<p><strong>搜索索引不可用。</strong></p><p>开发模式下请先运行 <code>npm run build</code> 生成索引后再预览（<code>npm run preview</code>）。</p>';
+          })
+          .join('');
+        statusEl!.textContent = '';
+      } catch {
+        if (!isCurrent()) return;
+        statusEl!.textContent = '搜索暂时不可用，请稍后再试。';
+      }
     }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      scheduleSearch(true);
+    });
+    input.addEventListener('input', () => scheduleSearch());
   }
 
-  form?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    runSearch(input?.value ?? '');
-  });
-
-  // 输入防抖
-  let timer: number | undefined;
-  input?.addEventListener('input', () => {
-    window.clearTimeout(timer);
-    timer = window.setTimeout(() => runSearch(input.value), 300);
-  });
+  document.addEventListener('astro:page-load', initSearch);
+  initSearch();
 </script>
 
 <style>
@@ -166,45 +177,45 @@ import SectionHeading from '@/components/SectionHeading.astro';
     flex-direction: column;
     gap: 20px;
   }
-  .search-result {
+  .search-results :global(.search-result) {
     padding: 18px;
   }
-  .search-result__title {
+  .search-results :global(.search-result__title) {
     font-size: 18px;
     color: var(--text-main);
     text-decoration: none;
     display: inline-block;
   }
-  .search-result__title:hover {
+  .search-results :global(.search-result__title:hover) {
     color: var(--accent);
     text-decoration: underline;
     text-underline-offset: 4px;
   }
-  .search-result__excerpt {
+  .search-results :global(.search-result__excerpt) {
     margin: 8px 0 0;
     color: var(--text-soft);
     font-size: 14px;
     line-height: 1.8;
   }
-  .search-result__excerpt mark {
+  .search-results :global(.search-result__excerpt mark) {
     background: var(--accent-3);
-    color: var(--ink-raw);
+    color: #2b1d12;
     padding: 0 2px;
   }
-  .search-result__subs {
+  .search-results :global(.search-result__subs) {
     list-style: none;
     margin: 10px 0 0;
     padding: 0 0 0 12px;
     border-left: 3px solid var(--line-soft);
   }
-  .search-result__subs a {
+  .search-results :global(.search-result__subs a) {
     color: var(--text-soft);
     font-size: 13px;
     text-decoration: none;
     display: block;
     padding: 2px 0;
   }
-  .search-result__subs a:hover {
+  .search-results :global(.search-result__subs a:hover) {
     color: var(--accent);
   }
   .search-status {

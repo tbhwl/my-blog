@@ -10,9 +10,11 @@
     /* 隐私模式下忽略 */
   }
   var isNight =
-    saved !== null
+    saved === 'night' || saved === 'day'
       ? saved === 'night'
       : window.matchMedia('(prefers-color-scheme: dark)').matches;
   document.documentElement.setAttribute('data-theme', isNight ? 'night' : 'day');
   document.documentElement.style.colorScheme = isNight ? 'dark' : 'light';
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', isNight ? '#0b1026' : '#8fd3ff');
 })();

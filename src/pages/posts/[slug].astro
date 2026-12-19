@@ -55,7 +55,7 @@ const editUrl = githubUsername
 ---
 
 <BaseLayout title={title} description={description} ogImage="/images/og-default.png">
-  <main id="main" class="post-page">
+  <main id="main" class="post-page" data-pagefind-body>
     <div class="reading-progress" aria-hidden="true"><div class="reading-progress__bar" id="reading-bar"></div></div>
 
     <div class="post-page__inner">
@@ -114,7 +114,7 @@ const editUrl = githubUsername
             }
           </div>
 
-          <nav class="post-nav" aria-label="上一篇 / 下一篇">
+          <nav class="post-nav" aria-label="上一篇 / 下一篇" data-pagefind-ignore>
             {
               prevPost ? (
                 <a class="px-card px-bevel post-nav__item" href={`/posts/${prevPost.id}/`}>
@@ -138,7 +138,7 @@ const editUrl = githubUsername
           <GiscusComments />
         </article>
 
-        <aside class="post-aside">
+        <aside class="post-aside" data-pagefind-ignore>
           {
             headings.length > 1 && (
               <div class="px-card px-bevel post-toc-wrap">
@@ -172,15 +172,20 @@ const editUrl = githubUsername
 <script>
   import { initCodeCopy, initImageViewer, initReadingProgress, initToc } from '@/scripts/post-enhance';
 
-  const bar = document.getElementById('reading-bar');
-  if (bar) initReadingProgress(bar);
-
-  const content = document.querySelector('.prose');
-  const toc = document.getElementById('post-toc');
-  if (content && toc) initToc(content, toc);
-
-  initCodeCopy();
-  initImageViewer();
+  function initPost() {
+    const page = document.querySelector<HTMLElement>('.post-page');
+    if (!page || page.dataset.enhanced) return;
+    page.dataset.enhanced = 'true';
+    const bar = page.querySelector<HTMLElement>('#reading-bar');
+    if (bar) initReadingProgress(bar);
+    const content = page.querySelector('.prose');
+    const toc = page.querySelector('#post-toc');
+    if (content && toc) initToc(content, toc);
+    initCodeCopy(page);
+    initImageViewer(page);
+  }
+  document.addEventListener('astro:page-load', initPost);
+  initPost();
 </script>
 
 <style>
