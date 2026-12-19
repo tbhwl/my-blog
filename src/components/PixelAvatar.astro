@@ -9,50 +9,72 @@ interface Props {
 
 const { size = 128, class: className } = Astro.props;
 
-// 16×16 像素画：#H 头发 #F 皮肤 #E 眼睛 #B 上衣 #S 手 #L 裤子 #O 靴子
+// 32×32 原创像素画，点号表示透明像素。
 const GRID = [
-  '................',
-  '.....HHHHHH.....',
-  '....HHHHHHHH....',
-  '....HHHHHHHH....',
-  '.....FFFFFF.....',
-  '....FEFEFF......',
-  '....FFFFFF......',
-  '.....FFFF.......',
-  '....BBBBBB......',
-  '...BBBBBBBB.....',
-  '...BSBBBBBS.....',
-  '...BBBBBBBB.....',
-  '...BBBBBBBB.....',
-  '....BB..BB......',
-  '....LL..LL......',
-  '...OOL..LOO.....',
+  '..............yyyy#.............',
+  '...........yyyhllhh##...........',
+  '.........yyhlllhlhhh##.yy.......',
+  '........yhhlyyhhhhhhd##hly......',
+  '.......ylllhhhhhddddhdhhhdY.....',
+  '......ylhhhhhddddddssddhldY.....',
+  '......yhhhddddssssfffssdddY.....',
+  '......ylhddssffffffffffsdd#.....',
+  '......#hdsfffffffffffffsdd#.....',
+  '......#dsffaaaaffffaaaafd#......',
+  '......#d#######ff#######d#......',
+  '......##iWCCCCi##iCCCCWi##......',
+  '.....#sfiCwB#fiffifB#wCifs#.....',
+  '.....#ffiCf##fiffif##fCiff#.....',
+  '.....#sfiCCCCCiCCiCCCCCifs#.....',
+  '......##siiiiifssfiiiiis##......',
+  '.......#sfppfpffffpfppfs#.......',
+  '........#sffffmmmmffffs#........',
+  '.........#sffffffffffs#.........',
+  '..........##sffffffs##..........',
+  '.........#WW##ssss##WW#.........',
+  '........#WWWwssffsswWWW#........',
+  '........#WWWWwccccwWWWW#........',
+  '.......#WWwWWWWWWWWWwwWW#.......',
+  '.......#wwcWWWWWWWWwwcww#.......',
+  '.......#ss#wWWWWWWWww#ss#.......',
+  '.......#ff#wwwwwwwwcc#ff#.......',
+  '........##nbbbnnnnbbbn##........',
+  '..........#bbbn##nbbb#..........',
+  '..........#nnnn##nnnn#..........',
+  '.........#Wwcw#..#wcwW#.........',
+  '.........######..######.........',
 ];
 
 const COLORS: Record<string, string> = {
-  H: '#6b4a2f',
-  F: '#f5c79e',
-  E: '#2b1d12',
-  B: '#4a7fd4',
-  S: '#f5c79e',
-  L: '#3a3a44',
-  O: '#6b4a2f',
+  // 轮廓、偏分短发和发梢的冷色反光
+  '#': '#110f20', d: '#1b1a28', h: '#282838', l: '#393949', y: '#535067', Y: '#656491',
+  // 肤色、眉眼、半框眼镜
+  f: '#ffd1a4', s: '#df9064', p: '#f59f7a', a: '#492b2e', m: '#9f4941',
+  B: '#595560', i: '#95726a', C: '#ffdbb5',
+  // 白色圆领衫、深色长裤和鞋
+  W: '#fffdf7', w: '#dae8fa', c: '#95abc8', b: '#375582', n: '#242641',
 };
 
-const rects = GRID.map((row, y) =>
-  [...row]
-    .map((c, x) => (COLORS[c] ? `<rect x="${x}" y="${y}" width="1" height="1" fill="${COLORS[c]}"/>` : ''))
-    .join(''),
-).join('');
+// 同色像素合并成路径，页面只需渲染每种颜色一次。
+const paths = new Map<string, string>();
+GRID.forEach((row, y) => {
+  for (const match of row.matchAll(/([^.])\1*/g)) {
+    const color = COLORS[match[1]];
+    const x = match.index;
+    const run = `M${x} ${y}h${match[0].length}v1H${x}z`;
+    paths.set(color, (paths.get(color) ?? '') + run);
+  }
+});
 ---
 
 <svg
   width={size}
   height={size}
-  viewBox="0 0 16 16"
+  viewBox="0 0 32 32"
   class={className}
   role="img"
   aria-label="像素冒险者头像"
   shape-rendering="crispEdges"
-  set:html={rects}
-/>
+>
+  {Array.from(paths, ([fill, d]) => <path fill={fill} d={d} />)}
+</svg>

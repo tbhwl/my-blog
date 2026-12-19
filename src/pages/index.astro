@@ -164,7 +164,7 @@ const subtitlesJson = JSON.stringify(heroSubtitles);
             />
             <div class="px-card px-bevel adventurer">
               <div class="adventurer__avatar">
-                <Adventurer size={112} />
+                <Adventurer size={96} />
               </div>
               <div class="adventurer__info">
                 <p class="adventurer__name font-pixel">{siteConfig.author.name}</p>
@@ -187,15 +187,15 @@ const subtitlesJson = JSON.stringify(heroSubtitles);
             />
             {
               events.length > 0 ? (
-                <ul class="events">
+                <ul class="px-card px-bevel events">
                   {
                     events.map((ev) => (
-                      <li class="px-card px-bevel events__item">
+                      <li class="events__item">
                         <span class="events__icon">
                           <PixelIcon name={eventIcons[ev.type] ?? 'star'} size={20} />
                         </span>
                         <div>
-                          <time datetime={ev.date} class="events__date">{formatDate(ev.date)}</time>
+                          <time datetime={ev.date} class="events__date font-pixel">{formatDate(ev.date)}</time>
                           <p class="events__text">{ev.text}</p>
                         </div>
                       </li>
@@ -403,92 +403,164 @@ const subtitlesJson = JSON.stringify(heroSubtitles);
 
   /* ---- 档案 + 事件 ---- */
   .deep-grid {
+    --bg-surface: #29243f;
+    --bg-panel: #201c35;
+    --text-main: #fff2d8;
+    --text-soft: #d6cfed;
+    --line: #100e21;
+    --shadow: #0e0b1bd9;
+    --bevel-light: #65577c;
+    --bevel-dark: #19152e;
+    --gold: #ffda83;
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 40px;
+    grid-template-columns: 5fr 6fr;
+    gap: 36px;
   }
-  .adventurer {
+  .deep-grid > div {
     display: flex;
-    gap: 20px;
-    padding: 24px;
-    align-items: flex-start;
+    flex-direction: column;
+    min-width: 0;
   }
+  .deep-grid :global(.section-heading) { margin-bottom: 22px; }
+  .deep-grid :global(.section-heading__text) { min-width: 0; }
+  .deep-grid :global(.section-heading__icon),
+  .deep-grid :global(.section-heading a) {
+    background: #39304f;
+    color: var(--gold);
+    box-shadow: inset 0 0 0 2px var(--bevel-light), 3px 3px var(--shadow);
+  }
+  .deep-grid :global(.section-heading a:hover) {
+    color: var(--ink-raw);
+    background: var(--gold);
+  }
+  .deep-grid :global(.section-heading__sub.is-light) { color: var(--text-soft); }
+  .adventurer, .events {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 让角色站在洞穴的岩台上，保留原来的对话入口。 */
   .adventurer__avatar {
-    background: var(--bg-surface-2);
+    position: relative;
+    flex: 1;
+    min-height: 178px;
+    margin: 10px;
+    display: grid;
+    justify-items: center;
+    align-items: end;
     border: 3px solid var(--line);
-    padding: 8px;
-    flex-shrink: 0;
+    padding-bottom: 19px;
+    background:
+      url('/images/world/ledge.svg') center top / auto 40px repeat-x,
+      url('/images/world/rock.svg') center / 240px 160px,
+      radial-gradient(circle at 24% 58%, #9f5137, transparent 33%),
+      radial-gradient(circle at 80% 96%, #384988, transparent 36%),
+      #1a162f;
     image-rendering: pixelated;
   }
-  .adventurer__name {
-    margin: 0;
-    font-size: 22px;
+  .adventurer__avatar::before, .adventurer__avatar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
   }
-  .adventurer__role {
-    margin: 4px 0 0;
-    color: var(--link);
-    font-size: 13px;
+  .adventurer__avatar::before {
+    background:
+      url('/images/world/torch.svg') 22% 62% / auto 58px no-repeat,
+      url('/images/world/crystals.svg') right 12% bottom 12px / auto 68px no-repeat,
+      url('/images/world/crystals.svg') left 6% bottom 12px / auto 31px no-repeat;
   }
-  .adventurer__bio {
-    margin: 10px 0 0;
+  .adventurer__avatar::after {
+    top: auto;
+    height: 19px;
+    background: url('/images/world/rock.svg') center / 150px auto, #41365b;
+    border-top: 4px solid #897298;
+    box-shadow: inset 0 4px #5b4c75;
+  }
+  .adventurer__avatar :global(.npc__speech) {
+    left: 50%;
+    transform: translateX(-50%);
+    border-color: var(--bevel-light);
+  }
+  .adventurer__info { text-align: center; padding: 2px 18px 20px; }
+  .adventurer__name { font-size: 24px; color: var(--gold); }
+  .adventurer__role, .adventurer__bio {
     color: var(--text-soft);
     font-size: 14px;
-    line-height: 1.8;
   }
   .adventurer__stats {
     list-style: none;
-    margin: 16px 0 0;
-    padding: 0;
+    margin-top: 16px;
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
+    justify-content: center;
   }
   .adventurer__stats .px-chip {
-    font-size: 12px;
+    color: var(--text-main);
+    border-color: #564b70;
+    font-size: 13px;
+    padding: 6px 8px;
   }
+  .adventurer__stats :global(svg) { color: #97e4f4; }
 
+  /* 一条连续的事件时间线 */
   .events {
     list-style: none;
     margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+    padding: 6px 24px;
   }
   .events__item {
+    position: relative;
     display: flex;
-    gap: 14px;
-    padding: 16px;
     align-items: flex-start;
+    gap: 16px;
+    flex: 1;
+    padding: 16px 0;
+  }
+  .events__item:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 50px;
+    bottom: -18px;
+    left: 16px;
+    width: 4px;
+    background: #594c71;
+    box-shadow: 2px 0 var(--line);
+  }
+  .events__item:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 52px;
+    border-bottom: 2px dashed #4b405f;
   }
   .events__icon {
     flex-shrink: 0;
+    position: relative;
     width: 36px;
     height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--accent-3);
-    color: var(--ink-raw);
+    display: grid;
+    place-items: center;
+    color: #c3b8e7;
+    background: #393052;
     border: 2px solid var(--line);
+    box-shadow: inset 0 0 0 2px var(--bevel-light);
   }
-  .events__date {
-    font-family: var(--font-code);
-    font-size: 12px;
-    color: var(--text-faint);
+  .events__item:first-child .events__icon {
+    background: var(--gold);
+    color: var(--ink-raw);
+    box-shadow: inset 0 0 0 2px #fff1ba, 0 0 14px #ffb64836;
   }
-  .events__text {
-    margin: 4px 0 0;
-    color: var(--text-main);
-    font-size: 14px;
-    line-height: 1.7;
-  }
+  .events__date { display: block; color: #c8b9e7; font-size: 14px; line-height: 1.4; }
+  .events__item:first-child .events__date { color: var(--gold); }
+  .events__text { margin-top: 5px; font-size: 15px; line-height: 1.7; text-wrap: pretty; }
   .events__empty {
     display: flex;
     align-items: center;
     gap: 10px;
     padding: 20px;
-    color: var(--text-faint);
+    color: var(--text-soft);
   }
 
   /* ---- 响应式 ---- */
@@ -527,13 +599,18 @@ const subtitlesJson = JSON.stringify(heroSubtitles);
     .featured__body { padding: 18px; }
     .featured__title { font-size: clamp(21px, 6vw, 28px); text-wrap: balance; }
     .featured__actions .px-btn { font-size: 14px; padding-inline: 10px; }
-    .adventurer {
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-    }
-    .adventurer__stats {
-      justify-content: center;
-    }
+    .deep-grid :global(.section-heading) { gap: 10px; }
+    .deep-grid :global(.section-heading a) { padding: 9px 8px; gap: 4px; }
+    .events { padding-inline: 14px; }
+    .events__item { gap: 12px; }
+    .events__item:not(:last-child)::after { left: 48px; }
+    .events__text { font-size: 14px; }
+  }
+  @media (max-width: 990px) {
+    .adventurer__info { padding-inline: 8px; }
+    .adventurer__stats .px-chip { font-size: 12px; padding: 5px; gap: 4px; }
+  }
+  @media (max-width: 359px) {
+    .adventurer__stats :global(svg) { display: none; }
   }
 </style>
